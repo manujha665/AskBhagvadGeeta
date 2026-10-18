@@ -1,0 +1,11 @@
+entity,sector,metric,value,unit,period,source,source_url,as_of
+Demo AMC North,Asset management,SIP share of flows,38,%,FY23,Demo AMC factsheet,,2023-04-10
+Demo AMC North,Asset management,SIP share of flows,44,%,FY24,Demo AMC factsheet,,2024-04-10
+Demo AMC North,Asset management,SIP share of flows,52,%,FY25,Demo AMC factsheet,,2025-04-10
+Demo AMC South,Asset management,SIP share of flows,29,%,FY23,Demo AMC factsheet,,2023-04-10
+Demo AMC South,Asset management,SIP share of flows,30,%,FY24,Demo AMC factsheet,,2024-04-10
+Demo AMC South,Asset management,SIP share of flows,31,%,FY25,Demo AMC factsheet,,2025-04-10
+Demo AMC North,Asset management,Equity share of AUM,61,%,FY25,Demo AMC annual report,,2025-06-30
+Demo AMC South,Asset management,Equity share of AUM,48,%,FY25,Demo AMC annual report,,2025-06-30
+Demo AMC North,Asset management,Operating margin,41,%,FY25,Demo AMC annual report,,2025-06-30
+Demo AMC South,Asset management,Operating margin,35,%,FY25,Demo AMC annual report,,2025-06-30

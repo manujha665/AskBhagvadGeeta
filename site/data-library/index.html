@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vatayan Data Library</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a reading-room ledger. A quiet header with the lattice band, a one-line summary,
+   then compare and trend side by side, the studies, and the full ledger at the foot. */
+:root {
+  --paper: #f3f5f2; --surface: #ffffff; --ink: #172026; --muted: #5a6670; --line: #d8ded9;
+  --accent: #1f5f5b; --accent-soft: #dcebe8; --mark: #b5651d; --mark-soft: #f6e6d6;
+  --warn: #9a5b00; --warn-soft: #fbedd3; --ok: #2f6b3a; --ok-soft: #e0efe2;
+  --s0: #1f5f5b; --s1: #b5651d; --s2: #3e5c8a; --s3: #7a4e7e; --s4: #6b7b2f; --s5: #8a4b3c;
+  --display: "Newsreader", "Iowan Old Style", Georgia, serif;
+  --body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --paper: #101619; --surface: #161e22; --ink: #e5eae8; --muted: #95a3a2; --line: #27323a;
+  --accent: #5fb3aa; --accent-soft: #17302e; --mark: #e3a05e; --mark-soft: #3a2a1a;
+  --warn: #e8b35a; --warn-soft: #3a2c12; --ok: #7cc48a; --ok-soft: #173020;
+  --s0: #5fb3aa; --s1: #e3a05e; --s2: #8aa9de; --s3: #c79ac9; --s4: #b3c46a; --s5: #e08f7b;
+  color-scheme: dark } }
+:root[data-theme="dark"] {
+  --paper: #101619; --surface: #161e22; --ink: #e5eae8; --muted: #95a3a2; --line: #27323a;
+  --accent: #5fb3aa; --accent-soft: #17302e; --mark: #e3a05e; --mark-soft: #3a2a1a;
+  --warn: #e8b35a; --warn-soft: #3a2c12; --ok: #7cc48a; --ok-soft: #173020;
+  --s0: #5fb3aa; --s1: #e3a05e; --s2: #8aa9de; --s3: #c79ac9; --s4: #b3c46a; --s5: #e08f7b;
+  color-scheme: dark }
+
+* { box-sizing: border-box }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.55 var(--body);
+  -webkit-font-smoothing: antialiased }
+.wrap { max-width: 1120px; margin: 0 auto; padding-block: 0 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)) }
+a { color: var(--accent) }
+:focus-visible { outline: 2px solid var(--mark); outline-offset: 2px }
+.num, td.v, .stat b { font-family: var(--mono); font-variant-numeric: tabular-nums }
+
+/* the lattice band - a jaali window, the one ornament on the page */
+.lattice { height: 10px; margin-bottom: 28px; opacity: .55;
+  background:
+    repeating-linear-gradient(45deg, var(--accent) 0 1px, transparent 1px 9px),
+    repeating-linear-gradient(-45deg, var(--accent) 0 1px, transparent 1px 9px) }
+header { display: grid; gap: 10px; padding-top: 28px }
+.brand { font: 600 12px/1 var(--body); letter-spacing: .14em; text-transform: uppercase; color: var(--accent) }
+h1 { font: 600 clamp(30px, 5vw, 44px)/1.08 var(--display); margin: 0; text-wrap: balance; letter-spacing: -.01em }
+.lede { margin: 0; max-width: 62ch; color: var(--muted) }
+h2 { font: 600 22px/1.2 var(--display); margin: 0; text-wrap: balance }
+.eyebrow { font: 500 11px/1 var(--body); letter-spacing: .12em; text-transform: uppercase; color: var(--muted) }
+
+.banner { display: flex; gap: 10px; align-items: flex-start; flex-wrap: wrap; padding: 10px 14px; border-radius: 6px;
+  background: var(--mark-soft); color: var(--ink); border: 1px solid color-mix(in srgb, var(--mark) 35%, transparent);
+  margin-top: 18px; font-size: 14px }
+.banner b { color: var(--mark) }
+.banner button { margin-left: auto }
+
+.stats { display: flex; flex-wrap: wrap; gap: 6px 28px; margin: 22px 0 6px; padding: 14px 0;
+  border-block: 1px solid var(--line) }
+.stat { display: grid; gap: 2px }
+.stat span { font-size: 12px; color: var(--muted) }
+.stat b { font-size: 20px; font-weight: 500 }
+
+.controls { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; margin: 18px 0 }
+.chips { display: flex; flex-wrap: wrap; gap: 6px }
+.chip { font: 500 13px/1 var(--body); padding: 8px 12px; border-radius: 999px; border: 1px solid var(--line);
+  background: var(--surface); color: var(--ink); cursor: pointer }
+.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--paper) }
+input[type="search"], select { font: 14px var(--body); padding: 8px 10px; border-radius: 6px; border: 1px solid var(--line);
+  background: var(--surface); color: var(--ink); min-width: 0 }
+input[type="search"] { flex: 1 1 220px; max-width: 340px }
+button.ghost { font: 500 13px var(--body); padding: 7px 12px; border-radius: 6px; border: 1px solid var(--line);
+  background: var(--surface); color: var(--ink); cursor: pointer }
+button.ghost:hover, .chip:hover { border-color: var(--accent) }
+
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 18px }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 18px; min-width: 0;
+  display: grid; gap: 12px; align-content: start }
+.panel-head { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: end; justify-content: space-between }
+.panel-head > div { display: grid; gap: 6px; min-width: 0 }
+.panel-head label { display: grid; gap: 4px; font-size: 12px; color: var(--muted) }
+.chart { width: 100%; min-height: 60px }
+.chart svg { display: block; width: 100%; height: auto; overflow: visible }
+.chart text { fill: var(--muted); font: 12px var(--body) }
+.chart .val { fill: var(--ink); font: 500 12px var(--mono) }
+.chart .grid { stroke: var(--line); stroke-width: 1 }
+.chart .axis { stroke: var(--muted); stroke-width: 1 }
+.bar { fill: var(--accent); cursor: pointer }
+.bar.hl { fill: var(--mark) }
+.bar.dim { opacity: .35 }
+.line { fill: none; stroke-width: 2.25; stroke-linejoin: round; stroke-linecap: round }
+.line.dim, .dot.dim, .endlabel.dim { opacity: .2 }
+.note { font-size: 13px; color: var(--muted); margin: 0 }
+.sources { margin: 0; padding: 0; list-style: none; display: grid; gap: 3px; font-size: 12.5px; color: var(--muted) }
+.sources b { color: var(--ink); font-weight: 500 }
+.empty { padding: 28px 8px; text-align: center; color: var(--muted); font-size: 14px }
+
+section { margin-top: 40px; display: grid; gap: 14px }
+.section-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 16px }
+.studies { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 14px }
+.study { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 16px; display: grid;
+  gap: 8px; align-content: start; min-width: 0 }
+.study h3 { font: 600 18px/1.25 var(--display); margin: 0; text-wrap: balance }
+.study p { margin: 0; font-size: 14px; color: var(--muted) }
+.meta { display: flex; flex-wrap: wrap; gap: 6px; font-size: 12px; color: var(--muted); align-items: center }
+.tag { font: 500 11.5px/1 var(--body); padding: 5px 8px; border-radius: 4px; background: var(--accent-soft); color: var(--ink) }
+.links { display: flex; flex-wrap: wrap; gap: 12px; font-size: 13px }
+.links .pending { color: var(--muted) }
+
+.tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--surface) }
+table { border-collapse: collapse; width: 100%; min-width: 760px; font-size: 13.5px }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top }
+td { white-space: nowrap }
+th { font: 600 11.5px/1.2 var(--body); letter-spacing: .06em; text-transform: uppercase; color: var(--muted);
+  background: var(--surface); position: sticky; top: 0 }
+th button { all: unset; cursor: pointer }
+th button:focus-visible { outline: 2px solid var(--mark) }
+td.v { text-align: right; white-space: nowrap }
+th.v { text-align: right }
+tbody tr:last-child td { border-bottom: 0 }
+tbody tr:hover td { background: color-mix(in srgb, var(--accent-soft) 45%, transparent) }
+.pill { display: inline-block; font: 600 11px/1 var(--body); padding: 4px 7px; border-radius: 999px; white-space: nowrap }
+.pill.latest { background: var(--ok-soft); color: var(--ok) }
+.pill.history { background: transparent; color: var(--muted); border: 1px solid var(--line) }
+.pill.due { background: var(--warn-soft); color: var(--warn) }
+
+.how { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 18px;
+  font-size: 14px; color: var(--muted) }
+.how h3 { font: 600 15px var(--body); color: var(--ink); margin: 0 0 4px }
+.how p { margin: 0 }
+code { font: 12.5px var(--mono); background: var(--accent-soft); color: var(--ink); padding: 1px 5px; border-radius: 4px }
+footer { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted) }
+@media (prefers-reduced-motion: no-preference) { .bar, .line { transition: opacity .15s } }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="brand">Vatayan Labs</div>
+    <h1>Data Library</h1>
+    <p class="lede">Every figure from every company and sector study, side by side. Each number has a source and an as-of date, and passed the claims check before it was published.</p>
+  </header>
+  <div id="banner" class="banner" hidden></div>
+
+  <div class="stats" id="stats" aria-label="Library summary"></div>
+  <div class="lattice" aria-hidden="true"></div>
+
+  <div class="controls">
+    <div class="chips" id="sectors" role="group" aria-label="Filter by sector"></div>
+    <input type="search" id="q" placeholder="Search company, metric or source" aria-label="Search the library">
+  </div>
+
+  <div class="grid2">
+    <div class="panel">
+      <div class="panel-head">
+        <div><span class="eyebrow">Compare</span><h2 id="cmp-title">Companies on one metric</h2></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <label for="metric">Metric<select id="metric"></select></label>
+          <label for="period">Period<select id="period"></select></label>
+        </div>
+      </div>
+      <div class="chart" id="bars"></div>
+      <ul class="sources" id="bar-sources"></ul>
+    </div>
+    <div class="panel">
+      <div class="panel-head">
+        <div><span class="eyebrow">Trend</span><h2 id="trend-title">Over time</h2></div>
+        <button class="ghost" id="clear-hl" type="button" hidden>Show all companies</button>
+      </div>
+      <div class="chart" id="lines"></div>
+      <p class="note" id="trend-note"></p>
+    </div>
+  </div>
+
+  <section>
+    <div class="section-head"><h2>Studies</h2><span class="note" id="studies-count"></span></div>
+    <div class="studies" id="studies"></div>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <h2>Ledger</h2>
+      <span class="note"><span class="pill latest">Latest</span> newest period for that company and metric &nbsp;
+        <span class="pill due">Due for update</span> newest figure is over 15 months old</span>
+    </div>
+    <div class="tablewrap"><table>
+      <thead><tr id="thead"></tr></thead>
+      <tbody id="tbody"></tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <div class="section-head"><h2>Preview your own files</h2></div>
+    <div class="panel">
+      <p class="note">Pick one or more <code>05-data.csv</code> files to see them here. They are read in this browser and never uploaded.</p>
+      <div><input type="file" id="files" accept=".csv,text/csv" multiple aria-label="Choose data.csv files"></div>
+      <p class="note" id="file-msg"></p>
+    </div>
+  </section>
+
+  <section>
+    <h2>How this library is built</h2>
+    <div class="how">
+      <div><h3>One study, one file</h3><p>Every post that becomes a video leaves a <code>05-data.csv</code>: company, sector, metric, value, unit, period, source, link and as-of date.</p></div>
+      <div><h3>Nothing unsourced gets in</h3><p>A row without a source or a numeric value is rejected at build time, the same rule the claims check applies before recording.</p></div>
+      <div><h3>Same names, comparable data</h3><p>Metrics compare across studies only when the names match exactly, so "CASA ratio" is always written the same way.</p></div>
+    </div>
+  </section>
+
+  <footer>
+    <p>For education and research only. Nothing here is investment advice or a recommendation to buy, sell or hold any security. Figures are as reported by the cited source on the as-of date shown.</p>
+    <p id="generated"></p>
+  </footer>
+</div>
+
+<script id="vl-data" type="application/json">{"generated": "2026-10-18", "demo": true, "studies": [{"slug": "bank-deposit-squeeze", "title": "Why fast-growing banks run out of deposits", "description": "Four lenders, three years, and the one ratio that shows which of them is paying up for money.", "date": "2026-07-12", "tags": ["Banking", "Loan-to-deposit ratio", "CASA ratio"], "video": "", "newsletter": ""}, {"slug": "amc-flows", "title": "What an asset manager's SIP book tells you about its next five years", "description": "Two fund houses with the same AUM and very different futures, read through their SIP flows.", "date": "2026-08-23", "tags": ["Asset management", "SIP flows"], "video": "", "newsletter": ""}, {"slug": "packaged-food-margins", "title": "The gross margin test for packaged food companies", "description": "When input costs fell, which brands kept the savings and which handed them back.", "date": "2026-09-27", "tags": ["FMCG", "Gross margin"], "video": "", "newsletter": ""}], "rows": [{"entity": "Demo Bank A", "sector": "Banking", "metric": "Loan-to-deposit ratio", "value": 86.0, "unit": "%", "period": "FY23", "source": "Demo annual report FY23", "source_url": "", "as_of": "2023-06-30", "study": "bank-deposit-squeeze"}, {"entity": "Demo Bank A", "sector": "Banking", "metric": "Loan-to-deposit ratio", "value": 97.0, "unit": "%", "period": "FY24", "source": "Demo annual report FY24", "source_url": "", "as_of": "2024-06-30", "study": "bank-deposit-squeeze"}, {"entity": "Demo Bank A", "sector": "Banking", "metric": "Loan-to-deposit ratio", "value": 108.0, "unit": "%", "period": "FY25", "source": "Demo annual report FY25", "source_url": "", "as_of": "2025-06-30", "study": "bank-deposit-squeeze"}, {"entity": "Demo Bank B", "sector": "Banking", "metric": "Loan-to-deposit ratio", "value": 82.0, "unit": "%", "period": "FY23", "source": "Demo annual report FY23", "source_url": "", "as_of": "2023-06-30", "study": "bank-deposit-squeeze"}, {"entity": "Demo Bank B", "sector": "Banking", "metric": "Loan-to-deposit ratio", "value": 84.0, "unit": "%", "period": "FY24", "source": "Demo annual report FY24", "source_url": "", "as_of": "2024-06-30", "study": "bank-deposit-squeeze"}, {"entity": "Demo Bank B", "sector": "Banking", "metric": "Loan-to-deposit ratio", "value": 86.0, "unit": "%", "period": "FY25", "source": "Demo annual report FY25", "source_url": "", "as_of": "2025-06-30", "study": "bank-deposit-squeeze"}, {"entity": "Demo Bank C", "sector": "Banking", "metric": "Loan-to-deposit ratio", "value": 74.0, "unit": "%", "period": "FY23", "source": "Demo annual report FY23", "source_url": "", "as_of": "2023-06-30", "study": "bank-deposit-squeeze"}, {"entity": "Demo Bank C", "sector": "Banking", "metric": "Loan-to-deposit ratio", "value": 78.0, "unit": "%", "period": "FY24", "source": "Demo annual report FY24", "source_url": "", "as_of": "2024-06-30", "study": "bank-deposit-squeeze"}, {"entity": "Demo Bank C", "sector": "Banking", "metric": "Loan-to-deposit ratio", "value": 81.0, "unit": "%", "period": "FY25", "source": "Demo annual report FY25", "source_url": "", "as_of": "2025-06-30", "study": "bank-deposit-squeeze"}, {"entity": "Demo Bank D", "sector": "Banking", "metric": "Loan-to-deposit ratio", "value": 91.0, "unit": "%", "period": "FY23", "source": "Demo annual report FY23", "source_url": "", "as_of": "2023-06-30", "study": "bank-deposit-squeeze"}, {"entity": "Demo Bank D", "sector": "Banking", "metric": "Loan-to-deposit ratio", "value": 93.0, "unit": "%", "period": "FY24", "source": "Demo annual report FY24", "source_url": "", "as_of": "2024-06-30", "study": "bank-deposit-squeeze"}, {"entity": "Demo Bank D", "sector": "Banking", "metric": "Loan-to-deposit ratio", "value": 92.0, "unit": "%", "period": "FY25", "source": "Demo annual report FY25", "source_url": "", "as_of": "2025-06-30", "study": "bank-deposit-squeeze"}, {"entity": "Demo Bank A", "sector": "Banking", "metric": "CASA ratio", "value": 44.0, "unit": "%", "period": "FY25", "source": "Demo investor presentation Q4FY25", "source_url": "", "as_of": "2025-05-15", "study": "bank-deposit-squeeze"}, {"entity": "Demo Bank B", "sector": "Banking", "metric": "CASA ratio", "value": 39.0, "unit": "%", "period": "FY25", "source": "Demo investor presentation Q4FY25", "source_url": "", "as_of": "2025-05-15", "study": "bank-deposit-squeeze"}, {"entity": "Demo Bank C", "sector": "Banking", "metric": "CASA ratio", "value": 47.0, "unit": "%", "period": "FY25", "source": "Demo investor presentation Q4FY25", "source_url": "", "as_of": "2025-05-15", "study": "bank-deposit-squeeze"}, {"entity": "Demo Bank D", "sector": "Banking", "metric": "CASA ratio", "value": 33.0, "unit": "%", "period": "FY25", "source": "Demo investor presentation Q4FY25", "source_url": "", "as_of": "2025-05-15", "study": "bank-deposit-squeeze"}, {"entity": "Demo Bank A", "sector": "Banking", "metric": "Net interest margin", "value": 3.4, "unit": "%", "period": "FY25", "source": "Demo annual report FY25", "source_url": "", "as_of": "2025-06-30", "study": "bank-deposit-squeeze"}, {"entity": "Demo Bank B", "sector": "Banking", "metric": "Net interest margin", "value": 4.1, "unit": "%", "period": "FY25", "source": "Demo annual report FY25", "source_url": "", "as_of": "2025-06-30", "study": "bank-deposit-squeeze"}, {"entity": "Demo Bank C", "sector": "Banking", "metric": "Net interest margin", "value": 3.9, "unit": "%", "period": "FY25", "source": "Demo annual report FY25", "source_url": "", "as_of": "2025-06-30", "study": "bank-deposit-squeeze"}, {"entity": "Demo Bank D", "sector": "Banking", "metric": "Net interest margin", "value": 3.1, "unit": "%", "period": "FY25", "source": "Demo annual report FY25", "source_url": "", "as_of": "2025-06-30", "study": "bank-deposit-squeeze"}, {"entity": "Demo Bank A", "sector": "Banking", "metric": "Price to book", "value": 2.4, "unit": "x", "period": "FY25", "source": "Demo exchange data", "source_url": "", "as_of": "2025-07-01", "study": "bank-deposit-squeeze"}, {"entity": "Demo Bank B", "sector": "Banking", "metric": "Price to book", "value": 3.1, "unit": "x", "period": "FY25", "source": "Demo exchange data", "source_url": "", "as_of": "2025-07-01", "study": "bank-deposit-squeeze"}, {"entity": "Demo Bank C", "sector": "Banking", "metric": "Price to book", "value": 2.7, "unit": "x", "period": "FY25", "source": "Demo exchange data", "source_url": "", "as_of": "2025-07-01", "study": "bank-deposit-squeeze"}, {"entity": "Demo Bank D", "sector": "Banking", "metric": "Price to book", "value": 1.6, "unit": "x", "period": "FY25", "source": "Demo exchange data", "source_url": "", "as_of": "2025-07-01", "study": "bank-deposit-squeeze"}, {"entity": "Demo AMC North", "sector": "Asset management", "metric": "SIP share of flows", "value": 38.0, "unit": "%", "period": "FY23", "source": "Demo AMC factsheet", "source_url": "", "as_of": "2023-04-10", "study": "amc-flows"}, {"entity": "Demo AMC North", "sector": "Asset management", "metric": "SIP share of flows", "value": 44.0, "unit": "%", "period": "FY24", "source": "Demo AMC factsheet", "source_url": "", "as_of": "2024-04-10", "study": "amc-flows"}, {"entity": "Demo AMC North", "sector": "Asset management", "metric": "SIP share of flows", "value": 52.0, "unit": "%", "period": "FY25", "source": "Demo AMC factsheet", "source_url": "", "as_of": "2025-04-10", "study": "amc-flows"}, {"entity": "Demo AMC South", "sector": "Asset management", "metric": "SIP share of flows", "value": 29.0, "unit": "%", "period": "FY23", "source": "Demo AMC factsheet", "source_url": "", "as_of": "2023-04-10", "study": "amc-flows"}, {"entity": "Demo AMC South", "sector": "Asset management", "metric": "SIP share of flows", "value": 30.0, "unit": "%", "period": "FY24", "source": "Demo AMC factsheet", "source_url": "", "as_of": "2024-04-10", "study": "amc-flows"}, {"entity": "Demo AMC South", "sector": "Asset management", "metric": "SIP share of flows", "value": 31.0, "unit": "%", "period": "FY25", "source": "Demo AMC factsheet", "source_url": "", "as_of": "2025-04-10", "study": "amc-flows"}, {"entity": "Demo AMC North", "sector": "Asset management", "metric": "Equity share of AUM", "value": 61.0, "unit": "%", "period": "FY25", "source": "Demo AMC annual report", "source_url": "", "as_of": "2025-06-30", "study": "amc-flows"}, {"entity": "Demo AMC South", "sector": "Asset management", "metric": "Equity share of AUM", "value": 48.0, "unit": "%", "period": "FY25", "source": "Demo AMC annual report", "source_url": "", "as_of": "2025-06-30", "study": "amc-flows"}, {"entity": "Demo AMC North", "sector": "Asset management", "metric": "Operating margin", "value": 41.0, "unit": "%", "period": "FY25", "source": "Demo AMC annual report", "source_url": "", "as_of": "2025-06-30", "study": "amc-flows"}, {"entity": "Demo AMC South", "sector": "Asset management", "metric": "Operating margin", "value": 35.0, "unit": "%", "period": "FY25", "source": "Demo AMC annual report", "source_url": "", "as_of": "2025-06-30", "study": "amc-flows"}, {"entity": "Demo Foods Ltd", "sector": "FMCG", "metric": "Gross margin", "value": 41.2, "unit": "%", "period": "FY23", "source": "Demo annual report FY23", "source_url": "", "as_of": "2023-06-30", "study": "packaged-food-margins"}, {"entity": "Demo Foods Ltd", "sector": "FMCG", "metric": "Gross margin", "value": 44.8, "unit": "%", "period": "FY24", "source": "Demo annual report FY24", "source_url": "", "as_of": "2024-06-30", "study": "packaged-food-margins"}, {"entity": "Demo Foods Ltd", "sector": "FMCG", "metric": "Gross margin", "value": 45.1, "unit": "%", "period": "FY25", "source": "Demo annual report FY25", "source_url": "", "as_of": "2025-06-30", "study": "packaged-food-margins"}, {"entity": "Demo Snacks Co", "sector": "FMCG", "metric": "Gross margin", "value": 36.5, "unit": "%", "period": "FY23", "source": "Demo annual report FY23", "source_url": "", "as_of": "2023-06-30", "study": "packaged-food-margins"}, {"entity": "Demo Snacks Co", "sector": "FMCG", "metric": "Gross margin", "value": 37.0, "unit": "%", "period": "FY24", "source": "Demo annual report FY24", "source_url": "", "as_of": "2024-06-30", "study": "packaged-food-margins"}, {"entity": "Demo Snacks Co", "sector": "FMCG", "metric": "Gross margin", "value": 35.9, "unit": "%", "period": "FY25", "source": "Demo annual report FY25", "source_url": "", "as_of": "2025-06-30", "study": "packaged-food-margins"}, {"entity": "Demo Foods Ltd", "sector": "FMCG", "metric": "Ad spend to sales", "value": 9.8, "unit": "%", "period": "FY25", "source": "Demo annual report FY25", "source_url": "", "as_of": "2025-06-30", "study": "packaged-food-margins"}, {"entity": "Demo Snacks Co", "sector": "FMCG", "metric": "Ad spend to sales", "value": 6.2, "unit": "%", "period": "FY25", "source": "Demo annual report FY25", "source_url": "", "as_of": "2025-06-30", "study": "packaged-food-margins"}]}</script>
+<script>
+(function () {
+  "use strict";
+  var BUILT = JSON.parse(document.getElementById("vl-data").textContent);
+  var DATA = BUILT, local = false;
+  var state = { sector: "All", q: "", metric: "", period: "", hl: null, sort: { key: "entity", dir: 1 } };
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+  var nf = new Intl.NumberFormat("en-IN", { maximumFractionDigits: 2 });
+  function fmt(v, unit) {
+    var n = nf.format(v);
+    if (unit === "%") return n + "%";
+    if (unit === "x") return n + "x";
+    if (/^(₹|rs\.?|inr)/i.test(unit)) return "₹" + n + unit.replace(/^(₹|rs\.?|inr)/i, "");
+    return unit ? n + " " + unit : n;
+  }
+  function pkey(p) {
+    var m = /FY\s*'?(\d{2,4})/i.exec(p), y = NaN;
+    if (m) y = +m[1] < 100 ? 2000 + +m[1] : +m[1];
+    else if ((m = /\b(19|20)\d{2}\b/.exec(p))) y = +m[0];
+    var q = /Q([1-4])/i.exec(p);
+    return isNaN(y) ? null : y + (q ? q[1] / 10 : 0.5);
+  }
+  function cmpPeriod(a, b) {
+    var ka = pkey(a), kb = pkey(b);
+    if (ka != null && kb != null && ka !== kb) return ka - kb;
+    return a < b ? -1 : a > b ? 1 : 0;
+  }
+  function uniq(xs) { return xs.filter(function (x, i) { return xs.indexOf(x) === i; }); }
+  function daysBetween(a, b) { return (new Date(b) - new Date(a)) / 864e5; }
+  function niceTicks(lo, hi, n) {
+    if (hi === lo) { hi = lo + 1; }
+    var step = Math.pow(10, Math.floor(Math.log10((hi - lo) / n)));
+    var err = (hi - lo) / n / step;
+    step *= err >= 7.5 ? 10 : err >= 3 ? 5 : err >= 1.5 ? 2 : 1;
+    var t = [], s = Math.floor(lo / step) * step;
+    for (var v = s; v <= hi + step * 0.5; v += step) t.push(+v.toFixed(10));
+    return t;
+  }
+  function seriesColor(i) { return "var(--s" + (i % 6) + ")"; }
+
+  function scoped() {
+    var q = state.q.toLowerCase();
+    return DATA.rows.filter(function (r) {
+      if (state.sector !== "All" && r.sector !== state.sector) return false;
+      if (!q) return true;
+      return (r.entity + " " + r.metric + " " + r.source + " " + r.sector + " " + r.period).toLowerCase().indexOf(q) >= 0;
+    });
+  }
+  // newest row per entity + metric, and whether it is due for an update
+  function latestIndex(rows) {
+    var best = {};
+    rows.forEach(function (r) {
+      var k = r.entity + "|" + r.metric, b = best[k];
+      if (!b || cmpPeriod(b.period, r.period) < 0) best[k] = r;
+    });
+    return best;
+  }
+
+  function renderBanner() {
+    var b = $("banner");
+    if (local) {
+      b.innerHTML = "<span><b>Previewing local files.</b> " + esc(DATA.studies.length) +
+        " file(s) read in this browser. Nothing was uploaded.</span><button class=\"ghost\" type=\"button\" id=\"back\">Back to the built library</button>";
+      b.hidden = false;
+      $("back").onclick = function () { DATA = BUILT; local = false; $("files").value = ""; $("file-msg").textContent = ""; reset(); };
+    } else if (DATA.demo) {
+      b.innerHTML = "<span><b>Demo data.</b> The companies and figures below are invented to show how the library works. Your own studies replace them on the next build.</span>";
+      b.hidden = false;
+    } else b.hidden = true;
+  }
+
+  function renderStats() {
+    var rows = DATA.rows, asof = rows.map(function (r) { return r.as_of; }).filter(Boolean).sort();
+    var items = [["Studies", DATA.studies.length], ["Data points", rows.length],
+      ["Companies", uniq(rows.map(function (r) { return r.entity; })).length],
+      ["Sectors", uniq(rows.map(function (r) { return r.sector; }).filter(Boolean)).length],
+      ["Latest as-of", asof.length ? asof[asof.length - 1] : "–"]];
+    $("stats").innerHTML = items.map(function (s) {
+      return "<div class=\"stat\"><span>" + s[0] + "</span><b>" + esc(s[1]) + "</b></div>"; }).join("");
+  }
+
+  function renderSectors() {
+    var sectors = ["All"].concat(uniq(DATA.rows.map(function (r) { return r.sector; }).filter(Boolean)).sort());
+    if (sectors.indexOf(state.sector) < 0) state.sector = "All";
+    $("sectors").innerHTML = sectors.map(function (s) {
+      return "<button type=\"button\" class=\"chip\" aria-pressed=\"" + (s === state.sector) + "\" data-s=\"" + esc(s) + "\">" + esc(s) + "</button>"; }).join("");
+    Array.prototype.forEach.call($("sectors").children, function (el) {
+      el.onclick = function () { state.sector = el.getAttribute("data-s"); state.metric = ""; state.hl = null; renderSectors(); renderAll(); };
+    });
+  }
+
+  function renderPickers(rows) {
+    var counts = {};
+    rows.forEach(function (r) { var k = r.metric + "|" + r.unit; counts[k] = (counts[k] || 0) + 1; });
+    var metrics = Object.keys(counts).sort(function (a, b) { return counts[b] - counts[a] || (a < b ? -1 : 1); });
+    if (metrics.indexOf(state.metric) < 0) { state.metric = metrics[0] || ""; state.period = ""; }
+    $("metric").innerHTML = metrics.map(function (m) {
+      var p = m.split("|"); return "<option value=\"" + esc(m) + "\"" + (m === state.metric ? " selected" : "") + ">" +
+        esc(p[0]) + (p[1] ? " (" + esc(p[1]) + ")" : "") + "</option>"; }).join("");
+    var periods = uniq(rows.filter(function (r) { return r.metric + "|" + r.unit === state.metric; })
+      .map(function (r) { return r.period; })).sort(cmpPeriod);
+    if (periods.indexOf(state.period) < 0) state.period = periods[periods.length - 1] || "";
+    $("period").innerHTML = periods.map(function (p) {
+      return "<option" + (p === state.period ? " selected" : "") + ">" + esc(p) + "</option>"; }).join("");
+    $("metric").disabled = !metrics.length; $("period").disabled = !periods.length;
+    return periods;
+  }
+
+  function renderBars(rows) {
+    var el = $("bars"), mrows = rows.filter(function (r) { return r.metric + "|" + r.unit === state.metric && r.period === state.period; })
+      .sort(function (a, b) { return b.value - a.value; });
+    var metric = state.metric.split("|")[0];
+    $("cmp-title").textContent = metric ? metric + ", " + state.period : "Companies on one metric";
+    if (!mrows.length) { el.innerHTML = "<div class=\"empty\">No figures match these filters. Clear the search or pick another sector.</div>"; $("bar-sources").innerHTML = ""; return; }
+    var W = Math.max(300, el.clientWidth || 600), labelW = Math.min(150, W * 0.32), valW = 64, rowH = 30, top = 6, axisH = 22;
+    var lo = Math.min(0, Math.min.apply(null, mrows.map(function (r) { return r.value; })));
+    var hi = Math.max(0, Math.max.apply(null, mrows.map(function (r) { return r.value; })));
+    var ticks = niceTicks(lo, hi, W < 420 ? 3 : 5); lo = Math.min(lo, ticks[0]); hi = Math.max(hi, ticks[ticks.length - 1]);
+    var x0 = labelW + 8, x1 = W - valW, sx = function (v) { return x0 + (v - lo) / (hi - lo || 1) * (x1 - x0); };
+    var H = top + mrows.length * rowH + axisH, unit = mrows[0].unit, s = [];
+    s.push("<svg viewBox=\"0 0 " + W + " " + H + "\" role=\"img\" aria-label=\"" + esc(metric + " by company, " + state.period) + "\">");
+    ticks.forEach(function (t) { var x = sx(t);
+      s.push("<line class=\"grid\" x1=\"" + x + "\" x2=\"" + x + "\" y1=\"" + top + "\" y2=\"" + (H - axisH) + "\"/>");
+      s.push("<text x=\"" + x + "\" y=\"" + (H - 6) + "\" text-anchor=\"middle\">" + esc(fmt(t, unit)) + "</text>"); });
+    mrows.forEach(function (r, i) {
+      var y = top + i * rowH, a = sx(Math.min(0, r.value)), b = sx(Math.max(0, r.value));
+      var cls = "bar" + (state.hl === r.entity ? " hl" : state.hl ? " dim" : "");
+      var name = r.entity.length > 22 && W < 420 ? r.entity.slice(0, 20) + "…" : r.entity;
+      s.push("<text x=\"" + labelW + "\" y=\"" + (y + rowH / 2 + 4) + "\" text-anchor=\"end\">" + esc(name) + "</text>");
+      s.push("<rect class=\"" + cls + "\" data-e=\"" + esc(r.entity) + "\" x=\"" + a + "\" y=\"" + (y + 6) + "\" width=\"" + Math.max(1, b - a) +
+        "\" height=\"" + (rowH - 12) + "\" rx=\"2\"><title>" + esc(r.entity + ": " + fmt(r.value, r.unit) + " (" + r.source + ")") + "</title></rect>");
+      s.push("<text class=\"val\" x=\"" + (b + 6) + "\" y=\"" + (y + rowH / 2 + 4) + "\">" + esc(fmt(r.value, r.unit)) + "</text>");
+    });
+    s.push("<line class=\"axis\" x1=\"" + sx(0) + "\" x2=\"" + sx(0) + "\" y1=\"" + top + "\" y2=\"" + (H - axisH) + "\"/></svg>");
+    el.innerHTML = s.join("");
+    Array.prototype.forEach.call(el.querySelectorAll(".bar"), function (b) {
+      b.onclick = function () { var e = b.getAttribute("data-e"); state.hl = state.hl === e ? null : e; renderCharts(); };
+    });
+    var bySource = {};
+    mrows.forEach(function (r) { var k = r.source + "|" + r.as_of + "|" + r.source_url; (bySource[k] = bySource[k] || []).push(r.entity); });
+    $("bar-sources").innerHTML = Object.keys(bySource).map(function (k) {
+      var p = k.split("|"), src = p[2] ? "<a href=\"" + esc(p[2]) + "\" target=\"_blank\" rel=\"noopener\">" + esc(p[0]) + "</a>" : esc(p[0]);
+      return "<li><b>Source:</b> " + src + ", as of " + esc(p[1] || "n/a") + " (" + esc(bySource[k].join(", ")) + ")</li>"; }).join("");
+  }
+
+  function renderLines(rows, periods) {
+    var el = $("lines"), metric = state.metric.split("|")[0];
+    $("trend-title").textContent = metric ? metric + " over time" : "Over time";
+    $("clear-hl").hidden = !state.hl;
+    var mrows = rows.filter(function (r) { return r.metric + "|" + r.unit === state.metric; });
+    if (periods.length < 2) {
+      el.innerHTML = "<div class=\"empty\">Only one period is recorded for this metric. Add earlier years to a study's data file to see the trend.</div>";
+      $("trend-note").textContent = ""; return;
+    }
+    var ents = uniq(mrows.map(function (r) { return r.entity; })).sort();
+    var W = Math.max(300, el.clientWidth || 600), H = W < 420 ? 240 : 270, m = { l: 46, r: W < 420 ? 96 : 128, t: 14, b: 30 };
+    var vals = mrows.map(function (r) { return r.value; }), lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals);
+    var pad = (hi - lo) * 0.12 || Math.abs(hi) * 0.1 || 1, ticks = niceTicks(lo - pad, hi + pad, 4);
+    lo = ticks[0]; hi = ticks[ticks.length - 1];
+    var sx = function (i) { return m.l + (periods.length === 1 ? 0 : i / (periods.length - 1)) * (W - m.l - m.r); };
+    var sy = function (v) { return m.t + (1 - (v - lo) / (hi - lo || 1)) * (H - m.t - m.b); };
+    var unit = mrows[0] ? mrows[0].unit : "", s = [], ends = [];
+    s.push("<svg viewBox=\"0 0 " + W + " " + H + "\" role=\"img\" aria-label=\"" + esc(metric + " by period") + "\">");
+    ticks.forEach(function (t) { var y = sy(t);
+      s.push("<line class=\"grid\" x1=\"" + m.l + "\" x2=\"" + (W - m.r) + "\" y1=\"" + y + "\" y2=\"" + y + "\"/>");
+      s.push("<text x=\"" + (m.l - 8) + "\" y=\"" + (y + 4) + "\" text-anchor=\"end\">" + esc(fmt(t, unit)) + "</text>"); });
+    periods.forEach(function (p, i) {
+      s.push("<text x=\"" + sx(i) + "\" y=\"" + (H - 8) + "\" text-anchor=\"middle\">" + esc(p) + "</text>"); });
+    ents.forEach(function (e, ei) {
+      var pts = periods.map(function (p, i) {
+        var r = mrows.filter(function (r) { return r.entity === e && r.period === p; })[0];
+        return r ? [sx(i), sy(r.value), r.value] : null; }).filter(Boolean);
+      if (!pts.length) return;
+      var dim = state.hl && state.hl !== e ? " dim" : "", col = seriesColor(ei);
+      s.push("<polyline class=\"line" + dim + "\" style=\"stroke:" + col + "\" points=\"" + pts.map(function (p) { return p[0] + "," + p[1]; }).join(" ") + "\"/>");
+      pts.forEach(function (p, k) { var last = k === pts.length - 1;
+        s.push("<circle class=\"dot" + dim + "\" cx=\"" + p[0] + "\" cy=\"" + p[1] + "\" r=\"" + (last ? 4 : 2.5) + "\" style=\"fill:" + (last ? col : "var(--surface)") + ";stroke:" + col + ";stroke-width:1.5\"/>"); });
+      var lp = pts[pts.length - 1];
+      ends.push({ y: lp[1], x: lp[0], e: e, v: lp[2], col: col, dim: dim });
+    });
+    ends.sort(function (a, b) { return a.y - b.y; });
+    for (var i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 14) ends[i].y = ends[i - 1].y + 14;
+    ends.forEach(function (o) {
+      var name = o.e.length > 14 && W < 420 ? o.e.slice(0, 12) + "…" : o.e;
+      s.push("<text class=\"endlabel" + o.dim + "\" x=\"" + (o.x + 9) + "\" y=\"" + (o.y + 4) + "\" style=\"fill:" + o.col + "\">" + esc(name) +
+        " <tspan class=\"val\" style=\"fill:" + o.col + "\">" + esc(fmt(o.v, unit)) + "</tspan></text>"); });
+    s.push("</svg>");
+    el.innerHTML = s.join("");
+    $("trend-note").textContent = state.hl ? "Showing " + state.hl + " against the rest." : "Click a bar on the left to pick out one company.";
+  }
+
+  function renderStudies() {
+    var counts = {};
+    DATA.rows.forEach(function (r) { counts[r.study] = (counts[r.study] || 0) + 1; });
+    var list = DATA.studies.slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; });
+    $("studies-count").textContent = list.length + (list.length === 1 ? " study" : " studies") + ", newest first";
+    $("studies").innerHTML = list.length ? list.map(function (s) {
+      var links = [s.video ? "<a href=\"" + esc(s.video) + "\" target=\"_blank\" rel=\"noopener\">Watch the video</a>" : "<span class=\"pending\">Video not out yet</span>",
+        s.newsletter ? "<a href=\"" + esc(s.newsletter) + "\" target=\"_blank\" rel=\"noopener\">Read the issue</a>" : "<span class=\"pending\">Newsletter link to come</span>"];
+      return "<article class=\"study\"><div class=\"meta\"><span class=\"num\">" + esc(s.date) + "</span><span>·</span><span>" +
+        (counts[s.slug] || 0) + " figures</span></div><h3>" + esc(s.title) + "</h3>" + (s.description ? "<p>" + esc(s.description) + "</p>" : "") +
+        "<div class=\"meta\">" + (s.tags || []).map(function (t) { return "<span class=\"tag\">" + esc(t) + "</span>"; }).join("") + "</div>" +
+        "<div class=\"links\">" + links.join("") + "</div></article>"; }).join("")
+      : "<div class=\"empty\">No studies yet. Run /yt-repurpose on a post and rebuild.</div>";
+  }
+
+  var COLS = [["entity", "Company"], ["sector", "Sector"], ["metric", "Metric"], ["period", "Period"], ["value", "Value", "v"],
+    ["source", "Source"], ["as_of", "As of"], ["status", "Status"]];
+  function renderTable(rows) {
+    var best = latestIndex(DATA.rows), today = DATA.generated || new Date().toISOString().slice(0, 10);
+    var withStatus = rows.map(function (r) {
+      var b = best[r.entity + "|" + r.metric], st = b !== r ? "history" : daysBetween(r.as_of || today, today) > 456 ? "due" : "latest";
+      return Object.assign({}, r, { status: st }); });
+    var k = state.sort.key, d = state.sort.dir;
+    withStatus.sort(function (a, b) {
+      var x = a[k], y = b[k];
+      if (k === "period") return d * cmpPeriod(x, y);
+      if (k === "value") return d * (x - y);
+      return d * String(x).localeCompare(String(y)) || cmpPeriod(a.period, b.period); });
+    $("thead").innerHTML = COLS.map(function (c) {
+      var arrow = c[0] === k ? (d > 0 ? " ↑" : " ↓") : "";
+      return "<th class=\"" + (c[2] || "") + "\" aria-sort=\"" + (c[0] === k ? (d > 0 ? "ascending" : "descending") : "none") +
+        "\"><button type=\"button\" data-k=\"" + c[0] + "\">" + c[1] + arrow + "</button></th>"; }).join("");
+    Array.prototype.forEach.call($("thead").querySelectorAll("button"), function (b) {
+      b.onclick = function () { var nk = b.getAttribute("data-k"); state.sort = { key: nk, dir: state.sort.key === nk ? -state.sort.dir : 1 }; renderTable(scoped()); };
+    });
+    var label = { latest: "Latest", history: "History", due: "Due for update" };
+    $("tbody").innerHTML = withStatus.length ? withStatus.map(function (r) {
+      var src = r.source_url ? "<a href=\"" + esc(r.source_url) + "\" target=\"_blank\" rel=\"noopener\">" + esc(r.source) + "</a>" : esc(r.source);
+      return "<tr><td>" + esc(r.entity) + "</td><td>" + esc(r.sector) + "</td><td>" + esc(r.metric) + "</td><td class=\"num\">" + esc(r.period) +
+        "</td><td class=\"v\">" + esc(fmt(r.value, r.unit)) + "</td><td>" + src + "</td><td class=\"num\">" + esc(r.as_of) +
+        "</td><td><span class=\"pill " + r.status + "\">" + label[r.status] + "</span></td></tr>"; }).join("")
+      : "<tr><td colspan=\"8\" class=\"empty\">Nothing matches. Clear the search or choose All.</td></tr>";
+  }
+
+  function renderCharts() { var rows = scoped(); var periods = renderPickers(rows); renderBars(rows); renderLines(rows, periods); }
+  function renderAll() { renderCharts(); renderTable(scoped()); }
+  function reset() {
+    state.sector = "All"; state.metric = ""; state.period = ""; state.hl = null; state.q = ""; $("q").value = "";
+    renderBanner(); renderStats(); renderSectors(); renderStudies(); renderAll();
+    $("generated").textContent = local ? "Showing local files." : DATA.generated ? "Library built " + DATA.generated + "." : "";
+  }
+
+  $("q").addEventListener("input", function () { state.q = this.value.trim(); renderAll(); });
+  $("metric").addEventListener("change", function () { state.metric = this.value; state.period = ""; renderCharts(); });
+  $("period").addEventListener("change", function () { state.period = this.value; renderCharts(); });
+  $("clear-hl").addEventListener("click", function () { state.hl = null; renderCharts(); });
+  var rt; window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(renderCharts, 120); });
+
+  // ---- local preview: parse CSVs in the browser, same acceptance rule as the build script
+  function parseCSV(text) {
+    var out = [], row = [], f = "", q = false;
+    text = text.replace(/^﻿/, "");
+    for (var i = 0; i < text.length; i++) {
+      var c = text[i];
+      if (q) { if (c === '"' && text[i + 1] === '"') { f += '"'; i++; } else if (c === '"') q = false; else f += c; }
+      else if (c === '"') q = true;
+      else if (c === ",") { row.push(f); f = ""; }
+      else if (c === "\n" || c === "\r") { if (c === "\r" && text[i + 1] === "\n") i++; row.push(f); out.push(row); row = []; f = ""; }
+      else f += c;
+    }
+    if (f || row.length) { row.push(f); out.push(row); }
+    return out.filter(function (r) { return r.some(function (x) { return x.trim(); }); });
+  }
+  var NEED = ["entity", "sector", "metric", "value", "unit", "period", "source", "source_url", "as_of"];
+  $("files").addEventListener("change", function () {
+    var files = Array.prototype.slice.call(this.files || []);
+    if (!files.length) return;
+    Promise.all(files.map(function (f) { return f.text().then(function (t) { return [f.name, t]; }); })).then(function (all) {
+      var rows = [], studies = [], bad = [];
+      all.forEach(function (pair, fi) {
+        var grid = parseCSV(pair[1]), head = (grid.shift() || []).map(function (h) { return h.trim().toLowerCase(); });
+        var miss = NEED.filter(function (c) { return head.indexOf(c) < 0; });
+        if (miss.length) { bad.push(pair[0] + ": header is missing " + miss.join(", ")); return; }
+        var slug = "local-" + fi;
+        studies.push({ slug: slug, title: pair[0], description: "Local file, read in this browser.", date: "", tags: [], video: "", newsletter: "" });
+        grid.forEach(function (cells, n) {
+          var r = {}; head.forEach(function (h, i) { r[h] = (cells[i] || "").trim(); });
+          var v = parseFloat(String(r.value).replace(/[,₹%]/g, ""));
+          if (!r.entity || !r.metric || isNaN(v) || !r.source) { bad.push(pair[0] + " line " + (n + 2) + ": " +
+            (!r.entity ? "no entity" : !r.metric ? "no metric" : isNaN(v) ? "value is not a number" : "no source")); return; }
+          r.value = v; r.study = slug; rows.push(r);
+        });
+      });
+      $("file-msg").textContent = rows.length + " rows read" + (bad.length ? ", " + bad.length + " rejected: " + bad.slice(0, 4).join("; ") + (bad.length > 4 ? "…" : "") : ".");
+      if (!rows.length) return;
+      DATA = { generated: new Date().toISOString().slice(0, 10), demo: false, studies: studies, rows: rows }; local = true; reset();
+    }).catch(function () { $("file-msg").textContent = "Could not read those files. Check they are plain CSV, saved as UTF-8."; });
+  });
+
+  reset();
+})();
+</script>
+
+</html>

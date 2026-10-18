@@ -108,8 +108,18 @@ source and as-of date), one chart described precisely enough to build (type, x, 
 line), "what to watch next quarter", the embedded video, a newsletter sign-up line, and the
 disclaimer.
 
-`05-data.csv`: `metric,value,unit,period,source,source_url,as_of`. Only GATE-passed numbers. This file
-is what turns the website into a dataset over time, and later into a dashboard.
+`05-data.csv`: `entity,sector,metric,value,unit,period,source,source_url,as_of`. Only GATE-passed
+numbers. One row per figure: `HDFC Bank,Banking,Loan-to-deposit ratio,110,%,FY25,Annual report FY25,
+https://...,2025-06-30`. Keep metric names identical across posts ("CASA ratio", never "CASA %" in one
+and "CASA ratio" in the next), because that is what lets the data library compare companies.
+
+After writing it, rebuild the data library and say how many rows went in or were rejected:
+
+```bash
+python3 build_dashboard.py            # content/*/05-data.csv -> site/data-library/index.html
+```
+
+The data library is a local file. Nothing is uploaded; the user decides if and when it goes on the site.
 
 ### The carousel
 

@@ -1,0 +1,10 @@
+entity,sector,metric,value,unit,period,source,source_url,as_of
+Demo Foods Ltd,FMCG,Gross margin,41.2,%,FY23,Demo annual report FY23,,2023-06-30
+Demo Foods Ltd,FMCG,Gross margin,44.8,%,FY24,Demo annual report FY24,,2024-06-30
+Demo Foods Ltd,FMCG,Gross margin,45.1,%,FY25,Demo annual report FY25,,2025-06-30
+Demo Snacks Co,FMCG,Gross margin,36.5,%,FY23,Demo annual report FY23,,2023-06-30
+Demo Snacks Co,FMCG,Gross margin,37.0,%,FY24,Demo annual report FY24,,2024-06-30
+Demo Snacks Co,FMCG,Gross margin,35.9,%,FY25,Demo annual report FY25,,2025-06-30
+Demo Foods Ltd,FMCG,Ad spend to sales,9.8,%,FY25,Demo annual report FY25,,2025-06-30
+Demo Snacks Co,FMCG,Ad spend to sales,6.2,%,FY25,Demo annual report FY25,,2025-06-30
+Demo Snacks Co,FMCG,Price to earnings,,x,FY25,,,2025-07-01

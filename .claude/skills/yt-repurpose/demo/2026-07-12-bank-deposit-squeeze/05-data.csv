@@ -1,0 +1,25 @@
+entity,sector,metric,value,unit,period,source,source_url,as_of
+Demo Bank A,Banking,Loan-to-deposit ratio,86,%,FY23,Demo annual report FY23,,2023-06-30
+Demo Bank A,Banking,Loan-to-deposit ratio,97,%,FY24,Demo annual report FY24,,2024-06-30
+Demo Bank A,Banking,Loan-to-deposit ratio,108,%,FY25,Demo annual report FY25,,2025-06-30
+Demo Bank B,Banking,Loan-to-deposit ratio,82,%,FY23,Demo annual report FY23,,2023-06-30
+Demo Bank B,Banking,Loan-to-deposit ratio,84,%,FY24,Demo annual report FY24,,2024-06-30
+Demo Bank B,Banking,Loan-to-deposit ratio,86,%,FY25,Demo annual report FY25,,2025-06-30
+Demo Bank C,Banking,Loan-to-deposit ratio,74,%,FY23,Demo annual report FY23,,2023-06-30
+Demo Bank C,Banking,Loan-to-deposit ratio,78,%,FY24,Demo annual report FY24,,2024-06-30
+Demo Bank C,Banking,Loan-to-deposit ratio,81,%,FY25,Demo annual report FY25,,2025-06-30
+Demo Bank D,Banking,Loan-to-deposit ratio,91,%,FY23,Demo annual report FY23,,2023-06-30
+Demo Bank D,Banking,Loan-to-deposit ratio,93,%,FY24,Demo annual report FY24,,2024-06-30
+Demo Bank D,Banking,Loan-to-deposit ratio,92,%,FY25,Demo annual report FY25,,2025-06-30
+Demo Bank A,Banking,CASA ratio,44,%,FY25,Demo investor presentation Q4FY25,,2025-05-15
+Demo Bank B,Banking,CASA ratio,39,%,FY25,Demo investor presentation Q4FY25,,2025-05-15
+Demo Bank C,Banking,CASA ratio,47,%,FY25,Demo investor presentation Q4FY25,,2025-05-15
+Demo Bank D,Banking,CASA ratio,33,%,FY25,Demo investor presentation Q4FY25,,2025-05-15
+Demo Bank A,Banking,Net interest margin,3.4,%,FY25,Demo annual report FY25,,2025-06-30
+Demo Bank B,Banking,Net interest margin,4.1,%,FY25,Demo annual report FY25,,2025-06-30
+Demo Bank C,Banking,Net interest margin,3.9,%,FY25,Demo annual report FY25,,2025-06-30
+Demo Bank D,Banking,Net interest margin,3.1,%,FY25,Demo annual report FY25,,2025-06-30
+Demo Bank A,Banking,Price to book,2.4,x,FY25,Demo exchange data,,2025-07-01
+Demo Bank B,Banking,Price to book,3.1,x,FY25,Demo exchange data,,2025-07-01
+Demo Bank C,Banking,Price to book,2.7,x,FY25,Demo exchange data,,2025-07-01
+Demo Bank D,Banking,Price to book,1.6,x,FY25,Demo exchange data,,2025-07-01
