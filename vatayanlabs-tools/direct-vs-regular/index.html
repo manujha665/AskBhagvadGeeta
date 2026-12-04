@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Direct vs Regular Mutual Funds</title>
+<meta name="description" content="See how much a Regular mutual fund plan costs you versus Direct, from 1 to 50 years, across popular Indian funds. By Vatayan Labs.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a money tool from a newspaper graphics desk. Calm, exact, a little blunt about cost.
+   IDEA: a metro map. Direct and Regular leave the same station and drift onto two lines.
+   PICTURE: the corpus chart, with the shaded gap between the two lines growing year by year.
+   COLOUR and TYPE: white or night ground, blue = Direct, red = Regular, teal = Direct + adviser. Figtree.
+   LAYOUT: finding as title, controls beside the chart, then stations 1 to 50 years, fund board, checkers. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#10151c,#e8ecf1);--mute:light-dark(#566170,#9aa4b2);
+--line:light-dark(#e3e6ea,#262d37);--panel:light-dark(#f4f6f8,#151a21);
+--d:light-dark(#0a5cff,#4b8bff);--r:light-dark(#e6261f,#ff5b52);--f:light-dark(#00957f,#00b0a0);
+--gapfill:light-dark(rgba(230,38,31,.12),rgba(255,91,82,.16));--good:light-dark(#00804a,#22c07a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.crumb{font-size:14px;color:var(--mute);margin:0 0 10px}.crumb a{color:inherit}
+h1{font-size:clamp(28px,4.2vw,46px);line-height:1.08;font-weight:800;margin:0 0 12px;text-wrap:balance;max-width:22ch}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.1;font-weight:800;margin:0 0 8px;text-wrap:balance}
+h3{font-size:18px;margin:0 0 6px}
+.lede{font-size:17px;color:var(--mute);max-width:68ch;margin:0}
+.hero{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:28px;margin-top:24px}
+.ctl{background:var(--panel);border-radius:14px;padding:18px;display:grid;gap:12px;align-content:start}
+label{display:grid;gap:4px;font-size:14px;color:var(--mute);font-weight:500}
+input,select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 11px;min-height:44px;width:100%}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--d);outline-offset:2px}
+input[type=range]{padding:0;border:0;background:none;accent-color:var(--d)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hint{font-size:13px;color:var(--mute);margin:0}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+button{font:inherit;font-size:14px;font-weight:600;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.big{font-size:clamp(34px,5.4vw,58px);font-weight:800;line-height:1;color:var(--r);white-space:nowrap}
+.res{display:flex;flex-wrap:wrap;gap:6px 28px;align-items:end;margin-bottom:10px}
+.res p{margin:0}
+.fig{position:relative;min-height:360px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.tip{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px;box-shadow:0 6px 20px rgba(0,0,0,.12);display:none;white-space:nowrap;z-index:2}
+.leg{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mute);margin-top:8px;align-items:center}
+.sw{display:inline-block;width:18px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:28px}
+.kpi{background:var(--bg);padding:14px 16px}.kpi b{display:block;font-size:24px;font-weight:800;line-height:1.2}.kpi span{font-size:14px;color:var(--mute)}
+.insight{border-left:4px solid var(--ink);padding:4px 0 4px 16px;margin:24px 0 0;max-width:80ch}
+.insight li{margin:6px 0}
+.alt{background:var(--panel)}
+.metro{list-style:none;margin:22px 0 0;padding:0;position:relative}
+.metro::before{content:"";position:absolute;left:13px;top:12px;bottom:12px;width:8px;border-radius:4px;background:var(--r)}
+.st{position:relative;display:grid;grid-template-columns:120px minmax(0,1fr) minmax(0,1.3fr);gap:6px 18px;align-items:center;padding:10px 0 10px 48px}
+.st::before{content:"";position:absolute;left:5px;top:50%;width:24px;height:24px;margin-top:-12px;border-radius:50%;background:var(--bg);border:5px solid var(--ink)}
+.st.on::before{width:30px;height:30px;left:2px;margin-top:-15px;border-width:7px}
+.st .yr{font-weight:800;font-size:18px}.st .g{font-weight:800;font-size:22px;color:var(--r);white-space:nowrap}
+.st .meta{font-size:14px;color:var(--mute)}
+.bar{display:block;height:10px;border-radius:5px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--r);border-radius:5px}
+.board{display:grid;gap:2px;margin-top:18px}
+.row{display:grid;grid-template-columns:minmax(0,1.6fr) 90px minmax(0,2fr) 130px;gap:12px;align-items:center;padding:10px 12px;border-radius:10px;cursor:pointer;border:1px solid transparent;background:none;text-align:left;font-weight:400;min-height:52px}
+.row:hover{background:var(--panel)}.row.on{border-color:var(--ink)}
+.row .n{font-weight:600}.row .c{font-size:13px;color:var(--mute)}.row .v{text-align:right;font-weight:700;white-space:nowrap}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:20px}
+.card{border:1px solid var(--line);border-radius:14px;padding:20px;background:var(--bg);display:grid;gap:12px;align-content:start}
+.out{display:grid;gap:8px;border-top:1px solid var(--line);padding-top:12px}
+.ln{display:flex;justify-content:space-between;gap:12px;font-size:15px}.ln b{white-space:nowrap}
+.verdict{font-weight:700;font-size:17px;margin:4px 0 0}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left}
+th{color:var(--mute);font-weight:600}
+.scroll{overflow-x:auto}details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.small{font-size:14px;color:var(--mute);max-width:90ch}
+footer{border-top:1px solid var(--line)}
+@media(max-width:900px){.hero{grid-template-columns:1fr}.hero .ctl{order:2}.cards{grid-template-columns:1fr}}
+@media(max-width:600px){.st{grid-template-columns:1fr;padding-left:44px}.row{grid-template-columns:minmax(0,1fr) 110px}.row .bw,.row .td{display:none}.fig{min-height:300px}}
+@media(prefers-reduced-motion:no-preference){.bar i{transition:width .4s ease}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<p class="crumb"><a href="https://vatayanlabs.com/tools/">Vatayan Labs · Tools</a> / Direct vs Regular</p>
+<h1 id="title">The quiet 1% that costs you lakhs</h1>
+<p class="lede" id="lede">Same fund, same manager, same stocks. The only difference between a Direct and a Regular plan is the distributor's commission, built into the expense ratio. Pick a fund, set your SIP, and watch what that small yearly difference does over 1 to 50 years.</p>
+
+<div class="hero">
+<form class="ctl" id="ctl" onsubmit="return false">
+<label>Fund category<select id="cat"></select></label>
+<label>Fund<select id="fund"></select></label>
+<div class="two"><label>Direct TER %<input id="td" type="number" step="0.01" min="0" max="3"></label><label>Regular TER %<input id="tr" type="number" step="0.01" min="0" max="3"></label></div>
+<label>Expected gross return % a year<input id="g" type="number" step="0.5" min="0" max="30"></label>
+<div class="two"><label>Monthly SIP ₹<input id="sip" type="number" step="1000" min="0"></label><label>Yearly SIP step-up %<input id="step" type="number" step="1" min="0" max="50"></label></div>
+<label>One-time lump sum ₹<input id="lump" type="number" step="10000" min="0"></label>
+<label>Horizon: <b id="hv" style="color:var(--ink)"></b><input id="h" type="range" min="1" max="50" step="1"></label>
+<div class="two"><label>Inflation %<input id="inf" type="number" step="0.5" min="0" max="15"></label><label>Fee-only adviser ₹/yr<input id="fee" type="number" step="1000" min="0"></label></div>
+<p class="hint">TERs are indicative and editable. Adviser fee is optional: set it to compare Direct plus a SEBI-registered fee-only adviser.</p>
+</form>
+
+<div>
+<div class="res">
+<p><span class="hint">Regular plan costs you</span><br><span class="big" id="gapBig"></span></p>
+<p class="hint" id="gapSub"></p>
+</div>
+<div class="seg" role="group" aria-label="Chart scale"><button type="button" id="lin" aria-pressed="true">Linear</button><button type="button" id="log" aria-pressed="false">Log scale</button></div>
+<div class="fig" id="fig"><svg id="chart" role="img" aria-label="Corpus over time, Direct vs Regular"></svg><div class="tip" id="tip"></div></div>
+<div class="leg"><span><i class="sw" style="background:var(--d)"></i>Direct</span><span><i class="sw" style="background:var(--r)"></i>Regular</span><span id="legF"><i class="sw" style="background:var(--f)"></i>Direct + adviser fee</span><span><i class="sw" style="background:var(--mute);height:2px"></i>Amount invested</span><span><i class="sw" style="background:var(--gapfill);height:10px"></i>The gap</span></div>
+</div>
+</div>
+
+<div class="kpis" id="kpis"></div>
+<ul class="insight" id="insight"></ul>
+</div></header>
+
+<section class="band alt"><div class="wrap">
+<h2>Stop by stop: 1 to 50 years</h2>
+<p class="lede">The gap is small early and huge late. Every station uses your inputs above. The horizon you picked is the bigger station.</p>
+<ol class="metro" id="metro"></ol>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>Same SIP, 24 popular funds</h2>
+<p class="lede" id="boardLede"></p>
+<div class="seg" id="boardCats" style="margin-top:14px" role="group" aria-label="Filter category"></div>
+<div class="board" id="board"></div>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+<h2>Already in Regular? Two checks</h2>
+<p class="lede">The first checks a claim like "switching saves me ₹50 lakh in 10 years". The second asks whether switching today is worth the tax you pay to do it. Both use the fund selected above.</p>
+<div class="cards">
+<div class="card">
+<h3>Claim checker</h3>
+<div class="two"><label>Regular corpus today ₹<input id="cV" type="number" step="100000" min="0"></label><label>Gap vs Direct today ₹<input id="cG" type="number" step="10000" min="0"></label></div>
+<div class="two"><label>Monthly SIP ahead ₹<input id="cS" type="number" step="1000" min="0"></label><label>Years ahead<input id="cN" type="number" step="1" min="1" max="40"></label></div>
+<label>Claimed gap after those years ₹<input id="cC" type="number" step="100000" min="0"></label>
+<div class="out" id="cOut"></div>
+</div>
+<div class="card">
+<h3>Should I switch now?</h3>
+<div class="two"><label>Current value ₹<input id="sV" type="number" step="100000" min="0"></label><label>Amount invested (cost) ₹<input id="sC" type="number" step="100000" min="0"></label></div>
+<div class="two"><label>Holding period<select id="sH"><option value="1">More than 1 year</option><option value="0">Under 1 year</option></select></label><label>Years you'll stay invested<input id="sN" type="number" step="1" min="1" max="40"></label></div>
+<div class="out" id="sOut"></div>
+</div>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<details><summary>Year-by-year table for your horizon</summary>
+<p><button type="button" id="copy">Copy as CSV</button> <span class="hint" id="copied"></span></p>
+<div class="scroll"><table id="tbl"></table></div>
+</details>
+<details><summary>How this is calculated, and the fine print</summary>
+<div class="small">
+<p>Monthly SIP at the start of each month, stepped up once a year. Each plan grows at the gross return minus its own expense ratio (TER), compounded monthly. TER is charged daily inside the NAV, so this is how the difference actually shows up in your returns. "Commission paid" adds up the TER difference times the Regular corpus each month; the gap is bigger than that because the commission also loses its future compounding.</p>
+<p>Post-tax figures assume one redemption at the end: equity funds pay 12.5% LTCG on gains above ₹1.25 lakh; debt funds bought after April 2023 are taxed at your slab, assumed 30% here. Harvesting ₹1.25 lakh of gains every year would lower tax for both plans. The switch check uses 20% STCG and a 1% exit load for holdings under a year. ELSS units are locked for 3 years and cannot be switched before that.</p>
+<p>Expense ratios are indicative figures for late 2025 and change every month. Check the current TER on the AMC website or AMFI before relying on a number, and edit the fields above. Gross returns are assumptions for each category, not forecasts or past performance. Fund names are used only to pull typical expense ratios.</p>
+<p>A Regular plan pays a distributor for service. If that person genuinely stops you from selling in a crash, it can be worth more than the fee. This tool shows the price; you decide if the service is worth it. Not investment advice.</p>
+</div>
+</details>
+</div></section>
+
+<footer class="band"><div class="wrap small">Made by Vatayan Labs. Inputs are saved only in your browser. <a href="https://vatayanlabs.com/tools/">More tools</a></div></footer>
+
+<script>
+{
+const CATS={"Flexi Cap":13.5,"Large Cap":12.5,"Mid Cap":14.5,"Small Cap":15.5,"ELSS":13.5,"Index (Nifty 50)":12,"Hybrid":11.5,"Corporate Bond":7.5};
+const FUNDS=[
+["Flexi Cap","Parag Parikh Flexi Cap",0.63,1.35],["Flexi Cap","HDFC Flexi Cap",0.81,1.40],["Flexi Cap","Kotak Flexicap",0.62,1.48],
+["Large Cap","ICICI Pru Large Cap",0.86,1.43],["Large Cap","Nippon India Large Cap",0.68,1.50],["Large Cap","SBI Large Cap",0.82,1.49],
+["Mid Cap","Motilal Oswal Midcap",0.58,1.56],["Mid Cap","HDFC Mid Cap",0.74,1.39],["Mid Cap","Kotak Midcap",0.38,1.40],
+["Small Cap","Nippon India Small Cap",0.67,1.40],["Small Cap","SBI Small Cap",0.69,1.56],["Small Cap","Quant Small Cap",0.66,1.57],
+["ELSS","Mirae Asset ELSS Tax Saver",0.58,1.53],["ELSS","Axis ELSS Tax Saver",0.82,1.55],["ELSS","Quant ELSS Tax Saver",0.75,1.74],
+["Index (Nifty 50)","UTI Nifty 50 Index",0.18,0.30],["Index (Nifty 50)","HDFC Nifty 50 Index",0.20,0.38],["Index (Nifty 50)","ICICI Pru Nifty 50 Index",0.17,0.35],
+["Hybrid","ICICI Pru Equity & Debt",0.98,1.59],["Hybrid","HDFC Balanced Advantage",0.77,1.36],["Hybrid","SBI Equity Hybrid",0.72,1.38],
+["Corporate Bond","HDFC Corporate Bond",0.36,0.61],["Corporate Bond","ICICI Pru Corporate Bond",0.35,0.57],["Corporate Bond","ABSL Corporate Bond",0.34,0.52]
+].map(([c,n,d,r],i)=>({i,c,n,d,r}));
+const STOPS=[1,3,5,10,15,20,25,30,40,50];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=v=>{const a=Math.abs(v),s=v<0?"−":"";if(a>=1e7)return s+"₹"+(a/1e7).toFixed(a>=1e9?0:2)+" Cr";if(a>=1e5)return s+"₹"+(a/1e5).toFixed(2)+" L";return s+"₹"+Math.round(a).toLocaleString("en-IN")};
+const sh=v=>{const a=Math.abs(v);if(a>=1e7)return(a/1e7).toFixed(a>=1e8?0:1)+"Cr";if(a>=1e5)return(a/1e5).toFixed(0)+"L";if(a>=1e3)return(a/1e3).toFixed(0)+"k";return Math.round(a)+""};
+const pc=v=>(v*100).toFixed(v<0.1?1:0)+"%";
+const isDebt=c=>c==="Corporate Bond";
+const tax=(v,cost,debt)=>debt?Math.max(0,v-cost)*0.30:Math.max(0,v-cost-125000)*0.125;
+
+function sim(o,years){
+  const rd=Math.pow(1+o.g-o.td,1/12)-1,rr=Math.pow(1+o.g-o.tr,1/12)-1;
+  let D=o.lump,R=o.lump,F=o.lump,I=o.lump,C=0,FT=0;const out=[{y:0,I,D,R,F,C,FT}];
+  for(let y=0;y<years;y++){const s=o.sip*Math.pow(1+o.step,y);
+    for(let m=0;m<12;m++){C+=(R+s)*(o.tr-o.td)/12;D=(D+s)*(1+rd);R=(R+s)*(1+rr);F=(F+s)*(1+rd);I+=s}
+    if(o.fee>0){const f=Math.min(F,o.fee*Math.pow(1+o.inf,y));F-=f;FT+=f}
+    out.push({y:y+1,I,D,R,F,C,FT})}
+  return out}
+
+const IDS=["cat","fund","td","tr","g","sip","step","lump","h","inf","fee","cV","cG","cS","cN","cC","sV","sC","sH","sN"];
+const DEF={cat:"Flexi Cap",fund:"0",sip:25000,step:10,lump:0,h:30,inf:6,fee:0,cV:6000000,cG:600000,cS:50000,cN:10,cC:5000000,sV:6000000,sC:4000000,sH:"1",sN:15};
+let st={};try{st=JSON.parse(localStorage.getItem("vl-dvr")||"{}")}catch(e){}
+let logScale=false,boardCat="All";
+
+$("cat").innerHTML=Object.keys(CATS).map(c=>`<option>${esc(c)}</option>`).join("");
+function fillFunds(keep){const c=$("cat").value;$("fund").innerHTML=FUNDS.filter(f=>f.c===c).map(f=>`<option value="${f.i}">${esc(f.n)}</option>`).join("");
+  if(keep!=null&&FUNDS[keep]&&FUNDS[keep].c===c)$("fund").value=keep}
+function loadFund(){const f=FUNDS[+$("fund").value];$("td").value=f.d;$("tr").value=f.r;$("g").value=CATS[f.c]}
+$("cat").value=st.cat&&CATS[st.cat]!=null?st.cat:DEF.cat;fillFunds(st.fund!=null?+st.fund:0);
+for(const k of IDS){if(k==="cat"||k==="fund")continue;if(st[k]!=null&&st[k]!=="")$(k).value=st[k];else if(DEF[k]!=null)$(k).value=DEF[k]}
+if(st.td==null)loadFund();
+
+const num=id=>{const v=parseFloat($(id).value);return isFinite(v)?v:0};
+function inputs(){return{g:num("g")/100,td:num("td")/100,tr:num("tr")/100,sip:num("sip"),step:num("step")/100,lump:num("lump"),fee:num("fee"),inf:num("inf")/100}}
+
+let rows=[],H=30,O;
+function render(){
+  O=inputs();H=Math.max(1,Math.min(50,Math.round(num("h"))));$("hv").textContent=H+(H===1?" year":" years");
+  const f=FUNDS[+$("fund").value],debt=isDebt(f.c);
+  rows=sim(O,90);const e=rows[H],gap=e.D-e.R,share=e.D>0?gap/e.D:0,dl=O.tr-O.td;
+  $("legF").style.display=O.fee>0?"":"none";
+  $("title").textContent=gap>0?`Over ${H} years, Regular costs you ${fmt(gap)}`:"Pick a fund and amount to see the gap";
+  $("gapBig").textContent=fmt(gap);
+  $("gapSub").innerHTML=`${esc(f.n)} · ${pc(share)} of your Direct corpus<br>for a ${(dl*100).toFixed(2)}% a year difference in expense ratio`;
+  // months later regular reaches same corpus
+  let late="never in 40 more years";for(let k=1;k<rows.length;k++)if(rows[k].R>=e.D){const a=rows[k-1].R,b=rows[k].R,yrs=k-1+(e.D-a)/(b-a)-H;late=yrs<1?Math.round(yrs*12)+" months later":yrs.toFixed(1)+" years later";break}
+  // SIP needed in regular to match
+  const a1=sim({...O,sip:1,lump:0,fee:0},H)[H].R,b1=sim({...O,sip:0,fee:0},H)[H].R;
+  const need=O.sip>0?`₹${Math.round((e.D-b1)/a1).toLocaleString("en-IN")}/month instead of ₹${Math.round(O.sip).toLocaleString("en-IN")}`:(O.lump>0?`${fmt(O.lump*e.D/e.R)} lump sum instead of ${fmt(O.lump)}`:"–");
+  const tD=tax(e.D,e.I,debt),tR=tax(e.R,e.I,debt),infl=Math.pow(1+O.inf,H);
+  const K=[[fmt(e.I),"You invest"],[fmt(e.D),"Direct corpus"],[fmt(e.R),"Regular corpus"],[fmt(e.C),"Commission paid out of your money"],
+    [fmt((e.D-tD)-(e.R-tR)),"Gap after tax at exit"],[fmt(gap/infl),"Gap in today's rupees"],[late,"Regular reaches the Direct corpus"],[need,"Regular SIP needed to match Direct"]];
+  if(O.fee>0)K.push([fmt(e.F-e.R),"Direct + adviser vs Regular"]);
+  $("kpis").innerHTML=K.map(([b,s])=>`<div class="kpi"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join("");
+  // insights
+  let half=H;for(let y=1;y<=H;y++)if(rows[y].D-rows[y].R>=gap/2){half=y;break}
+  const I=[`The yearly difference is only ${(dl*100).toFixed(2)}%, yet it takes ${pc(share)} of your final Direct corpus. Small costs compound like returns do.`,
+    `Half of the ${fmt(gap)} gap builds up in the last ${H-half+1} of your ${H} years. Most people switch too late to notice.`,
+    `The gap (${fmt(gap)}) is ${(gap/Math.max(1,e.C)).toFixed(1)}× the commission itself (${fmt(e.C)}), because every rupee paid out also stops compounding.`,
+    `For Regular to be worth it, your distributor must add more than ${(dl*100).toFixed(2)}% a year through behaviour: stopping panic sells, rebalancing, tax help. Ask what they did for you last year.`];
+  if(O.fee>0)I.push(`A flat ₹${Math.round(O.fee).toLocaleString("en-IN")}/year adviser costs less than Regular's commission once your corpus crosses about ${fmt(O.fee/Math.max(dl,1e-4))}.`);
+  else I.push(`Want advice anyway? A fee-only adviser charging ₹25,000 a year beats Regular's commission once your corpus crosses about ${fmt(25000/Math.max(dl,1e-4))}. Enter a fee above to compare.`);
+  $("insight").innerHTML=I.map(t=>`<li>${esc(t)}</li>`).join("");
+  // metro stations
+  const maxG=rows[50].D-rows[50].R;
+  $("metro").innerHTML=STOPS.map(y=>{const r=rows[y],g=r.D-r.R;return`<li class="st${y===H?" on":""}"><span class="yr">Year ${y}</span><span><span class="g">${fmt(g)}</span><span class="meta"> · ${pc(r.D?g/r.D:0)} of Direct</span><div class="bar" aria-hidden="true"><i style="width:${(100*g/Math.max(1,maxG)).toFixed(2)}%"></i></div></span><span class="meta">Invested ${fmt(r.I)} · Direct ${fmt(r.D)} · Regular ${fmt(r.R)} · Commission ${fmt(r.C)}</span></li>`}).join("");
+  renderBoard();renderTable();checks(f,debt);draw();save()}
+
+function renderBoard(){
+  const cats=["All",...Object.keys(CATS)];
+  $("boardCats").innerHTML=cats.map(c=>`<button type="button" data-c="${esc(c)}" aria-pressed="${c===boardCat}">${esc(c)}</button>`).join("");
+  const L=FUNDS.map(f=>{const r=sim({...O,g:CATS[f.c]/100,td:f.d/100,tr:f.r/100,fee:0},H)[H];return{...f,gap:r.D-r.R,sh:r.D?(r.D-r.R)/r.D:0}}).sort((a,b)=>b.gap-a.gap);
+  const show=L.filter(f=>boardCat==="All"||f.c===boardCat),mx=Math.max(1,...L.map(f=>f.gap)),cur=+$("fund").value;
+  const top=L[0],low=L[L.length-1];
+  $("boardLede").textContent=`Your SIP, over ${H} years, in each fund at its category return. Biggest gap: ${top.n} at ${fmt(top.gap)}. Smallest: ${low.n} at ${fmt(low.gap)}. Higher-return categories lose more, because the commission is taken from a bigger, faster-growing pot. Tap a fund to load it.`;
+  $("board").innerHTML=show.map(f=>`<button type="button" class="row${f.i===cur?" on":""}" data-i="${f.i}"><span><span class="n">${esc(f.n)}</span><br><span class="c">${esc(f.c)}</span></span><span class="c td">TER gap ${(f.r-f.d).toFixed(2)}%</span><span class="bw"><span class="bar" aria-hidden="true"><i style="width:${(100*f.gap/mx).toFixed(2)}%"></i></span></span><span class="v">${fmt(f.gap)}<br><span class="c">${pc(f.sh)} of corpus</span></span></button>`).join("")}
+
+function renderTable(){
+  const hd=["Year","Invested","Direct","Regular","Gap","Gap %","Commission"];if(O.fee>0)hd.push("Direct + adviser");
+  const body=rows.slice(1,H+1).map(r=>{const c=[r.y,fmt(r.I),fmt(r.D),fmt(r.R),fmt(r.D-r.R),pc(r.D?(r.D-r.R)/r.D:0),fmt(r.C)];if(O.fee>0)c.push(fmt(r.F));return"<tr>"+c.map(x=>`<td>${esc(x)}</td>`).join("")+"</tr>"}).join("");
+  $("tbl").innerHTML="<thead><tr>"+hd.map(x=>`<th>${x}</th>`).join("")+"</tr></thead><tbody>"+body+"</tbody>"}
+
+function checks(f,debt){
+  const rd=1+O.g-O.td,rr=1+O.g-O.tr;
+  // claim checker
+  const V=num("cV"),G=num("cG"),S=num("cS"),N=Math.max(1,Math.round(num("cN"))),C=num("cC");
+  const p1=G*Math.pow(rd,N),p2=V*(Math.pow(rd,N)-Math.pow(rr,N)),s=sim({...O,sip:S,lump:0,fee:0},N)[N],p3=s.D-s.R,tot=p1+p2+p3;
+  let v="";if(C>0){const r=C/tot;v=r>1.25?`The claim looks overstated: the model gets ${fmt(tot)}, about ${Math.round((1-tot/C)*100)}% lower than claimed.`:r<0.8?`The claim is, if anything, conservative: the model gets ${fmt(tot)}.`:`The claim holds up: the model gets ${fmt(tot)}, within 25% of it.`}
+  const mx=Math.max(p1,p2,p3,1);
+  $("cOut").innerHTML=[["Today's gap, compounding on",p1],["Drag on your existing corpus",p2],["Gap on future SIPs",p3]].map(([l,x])=>`<div class="ln"><span>${l}</span><b>${fmt(x)}</b></div><div class="bar" aria-hidden="true"><i style="width:${(100*x/mx).toFixed(1)}%"></i></div>`).join("")+
+   `<div class="ln"><span><b>Total gap in ${N} years</b></span><b>${fmt(tot)}</b></div><div class="ln"><span>Switching today can still save</span><b style="color:var(--good)">${fmt(p2+p3)}</b></div><p class="hint">The first ${fmt(p1)} is already sunk: switching stops new losses but can't recover old ones.</p>`+(v?`<p class="verdict">${esc(v)}</p>`:"");
+  // switch analyser
+  const sV=num("sV"),sC=num("sC"),lt=$("sH").value==="1",sN=Math.max(1,Math.round(num("sN")));
+  const gain=Math.max(0,sV-sC),load=lt?0:sV*0.01,t0=debt?gain*0.30:(lt?Math.max(0,gain-125000)*0.125:gain*0.20),re=sV-t0-load;
+  const stay=n=>{const v=sV*Math.pow(rr,n);return v-tax(v,sC,debt)},sw=n=>{const v=re*Math.pow(rd,n);return v-tax(v,re,debt)};
+  let be=null;for(let n=1;n<=40;n++)if(sw(n)>=stay(n)){be=n;break}
+  const diff=sw(sN)-stay(sN);
+  $("sOut").innerHTML=`<div class="ln"><span>Tax${load?" + exit load":""} to switch now</span><b>${fmt(t0+load)}</b></div><div class="ln"><span>Stay in Regular, after tax in ${sN} yrs</span><b>${fmt(stay(sN))}</b></div><div class="ln"><span>Switch to Direct, after tax in ${sN} yrs</span><b>${fmt(sw(sN))}</b></div>`+
+   `<p class="verdict" style="color:${diff>=0?"var(--good)":"var(--r)"}">${diff>=0?`Switching leaves you ${fmt(diff)} richer.`:`Staying is better by ${fmt(-diff)} over this period.`}</p>`+
+   `<p class="hint">${be?`Switching pays for its tax after about ${be} year${be>1?"s":""}.`:"Switching doesn't pay off within 40 years at these numbers."} ${debt?"":"Tip: switch in tranches across financial years to use the ₹1.25 lakh LTCG exemption each year, and start every new SIP in Direct today."}${f.c==="ELSS"?" ELSS units under 3 years old can't be switched yet.":""}</p>`}
+
+const s=$("chart"),tip=$("tip");
+function draw(){
+  const W=s.clientWidth,Ht=s.clientHeight;if(!W||!Ht)return;const nar=W<520;
+  const m={l:nar?44:60,r:nar?10:18,t:14,b:28},pw=W-m.l-m.r,ph=Ht-m.t-m.b,data=rows.slice(0,H+1);
+  const mx=Math.max(...data.map(r=>Math.max(r.D,r.F)))||1,mn=Math.max(1000,Math.min(...data.slice(1).map(r=>r.I))||1000);
+  const x=y=>m.l+pw*y/H,y=v=>logScale?m.t+ph*(1-(Math.log10(Math.max(v,mn))-Math.log10(mn))/(Math.log10(mx)-Math.log10(mn)||1)):m.t+ph*(1-v/mx);
+  const path=k=>data.map((r,i)=>(i?"L":"M")+x(r.y).toFixed(1)+","+y(r[k]).toFixed(1)).join("");
+  const area=path("D")+data.slice().reverse().map(r=>"L"+x(r.y).toFixed(1)+","+y(r.R).toFixed(1)).join("")+"Z";
+  let ticks=[];if(logScale){for(let p=Math.ceil(Math.log10(mn));p<=Math.log10(mx);p++)ticks.push(Math.pow(10,p))}else{const st=Math.pow(10,Math.floor(Math.log10(mx/4))),n=[1,2,2.5,5,10].map(k=>k*st).find(k=>mx/k<=5);for(let v=0;v<=mx;v+=n)ticks.push(v)}
+  const xt=(nar?[1,5,10,20,30,40,50]:[1,3,5,10,15,20,25,30,40,50]).filter(v=>v<=H);
+  let g=`<g stroke="var(--line)" stroke-width="1">`+ticks.map(t=>`<line x1="${m.l}" x2="${W-m.r}" y1="${y(t)}" y2="${y(t)}"/>`).join("")+`</g>`;
+  g+=`<g fill="var(--mute)" font-size="12">`+ticks.map(t=>`<text x="${m.l-6}" y="${y(t)+4}" text-anchor="end">${sh(t)}</text>`).join("")+xt.map(t=>`<text x="${x(t)}" y="${Ht-8}" text-anchor="middle">${t}y</text>`).join("")+`</g>`;
+  g+=`<path d="${area}" fill="var(--gapfill)"/><path d="${path("I")}" fill="none" stroke="var(--mute)" stroke-width="1.5" stroke-dasharray="4 4"/>`;
+  if(O.fee>0)g+=`<path d="${path("F")}" fill="none" stroke="var(--f)" stroke-width="2.5"/>`;
+  g+=`<path d="${path("R")}" fill="none" stroke="var(--r)" stroke-width="3.5" stroke-linejoin="round"/><path d="${path("D")}" fill="none" stroke="var(--d)" stroke-width="3.5" stroke-linejoin="round"/>`;
+  g+=`<g id="hov" style="display:none"><line id="hl" y1="${m.t}" y2="${m.t+ph}" stroke="var(--mute)"/><circle id="hd" r="5" fill="var(--d)" stroke="var(--bg)" stroke-width="2"/><circle id="hr" r="5" fill="var(--r)" stroke="var(--bg)" stroke-width="2"/></g>`;
+  g+=`<rect x="${m.l}" y="${m.t}" width="${pw}" height="${ph}" fill="transparent" id="hit"/>`;
+  s.innerHTML=g;
+  const hit=s.querySelector("#hit"),hov=s.querySelector("#hov");
+  const move=ev=>{const b=s.getBoundingClientRect(),px=ev.clientX-b.left,yr=Math.max(0,Math.min(H,Math.round((px-m.l)/pw*H))),r=data[yr];
+    hov.style.display="";s.querySelector("#hl").setAttribute("x1",x(yr));s.querySelector("#hl").setAttribute("x2",x(yr));
+    s.querySelector("#hd").setAttribute("cx",x(yr));s.querySelector("#hd").setAttribute("cy",y(r.D));s.querySelector("#hr").setAttribute("cx",x(yr));s.querySelector("#hr").setAttribute("cy",y(r.R));
+    tip.innerHTML=`<b>Year ${yr}</b><br>Direct ${fmt(r.D)}<br>Regular ${fmt(r.R)}<br>Gap <b>${fmt(r.D-r.R)}</b>`+(O.fee>0?`<br>Direct + adviser ${fmt(r.F)}`:"")+`<br>Invested ${fmt(r.I)}`;
+    tip.style.display="block";const tw=tip.offsetWidth;tip.style.left=Math.min(W-tw-4,Math.max(4,x(yr)+(x(yr)>W/2?-tw-12:12)))+"px";tip.style.top=Math.max(4,y(r.D)-10)+"px"};
+  hit.addEventListener("pointermove",move);hit.addEventListener("pointerdown",move);hit.addEventListener("pointerleave",()=>{hov.style.display="none";tip.style.display="none"})}
+const ro=new ResizeObserver(draw);ro.observe(s);
+
+function save(){try{const o={};for(const k of IDS)o[k]=$(k).value;localStorage.setItem("vl-dvr",JSON.stringify(o))}catch(e){}}
+$("cat").addEventListener("change",()=>{fillFunds();loadFund();render()});
+$("fund").addEventListener("change",()=>{loadFund();render()});
+$("ctl").addEventListener("input",e=>{if(e.target.id!=="cat"&&e.target.id!=="fund")render()});
+for(const k of ["cV","cG","cS","cN","cC","sV","sC","sH","sN"])$(k).addEventListener("input",render);
+$("lin").addEventListener("click",()=>{logScale=false;$("lin").setAttribute("aria-pressed","true");$("log").setAttribute("aria-pressed","false");draw()});
+$("log").addEventListener("click",()=>{logScale=true;$("log").setAttribute("aria-pressed","true");$("lin").setAttribute("aria-pressed","false");draw()});
+$("boardCats").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;boardCat=b.dataset.c;renderBoard()});
+$("board").addEventListener("click",e=>{const b=e.target.closest(".row");if(!b)return;const f=FUNDS[+b.dataset.i];$("cat").value=f.c;fillFunds(f.i);loadFund();render();$("ctl").scrollIntoView({behavior:"smooth",block:"start"})});
+$("copy").addEventListener("click",async()=>{const csv=["Year,Invested,Direct,Regular,Gap,Commission"].concat(rows.slice(1,H+1).map(r=>[r.y,r.I,r.D,r.R,r.D-r.R,r.C].map(v=>Math.round(v)).join(","))).join("\n");
+  try{await navigator.clipboard.writeText(csv);$("copied").textContent="Copied."}catch(e){$("copied").textContent="Copy isn't allowed here; select the table instead."}});
+render();
+}
+</script>
+</body>
+</html>
