@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Direct vs Regular collaterals</title>
+<style>
+/* Vatayan Labs collateral system. One template, every size.
+   Ground: the site's OG gradient (navy to blue). Kicker cyan, headlines white Inter 800,
+   body slate. Direct = blue #4b8bff, Regular = red #ff5b52 (validated on navy). */
+:root{--d:#4b8bff;--r:#ff5b52;--cy:#67e8f9;--sl:#cbd5e1;--lb:#93c5fd;--mut:#94a3b8}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#333;font-family:Inter,sans-serif;color:#fff;display:flex;flex-wrap:wrap;gap:40px;padding:40px}
+.s{position:relative;overflow:hidden;background:linear-gradient(135deg,#0f172a 0%,#1e3a5f 60%,#1e40af 100%);display:flex;flex-direction:column}
+.s::after{content:"";position:absolute;right:-180px;bottom:-180px;width:560px;height:560px;border-radius:50%;background:radial-gradient(circle,rgba(103,232,249,.10),transparent 70%);pointer-events:none}
+.p{width:1080px;height:1350px;padding:84px 84px 70px}
+.q{width:1080px;height:1080px;padding:80px}
+.v{width:1080px;height:1920px;padding:150px 90px 160px}
+.w{width:1456px;height:816px;padding:70px 90px}
+.brand{display:flex;align-items:center;gap:18px}
+.brand img{width:76px;height:76px;border-radius:16px;border:2px solid #fff}
+.brand b{display:block;font-size:30px;font-weight:800;letter-spacing:-.5px}
+.brand span{display:block;font-size:19px;color:var(--lb)}
+.cnt{position:absolute;top:96px;right:84px;font-size:22px;font-weight:600;color:var(--mut)}
+.k{font-size:26px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--cy);margin-top:64px}
+h1{font-size:92px;line-height:1.04;font-weight:800;letter-spacing:-2.5px;margin-top:22px}
+h2{font-size:70px;line-height:1.06;font-weight:800;letter-spacing:-1.8px;margin-top:20px}
+.s>.k{margin-top:auto;padding-top:40px}
+.lead{font-size:36px;line-height:1.38;color:var(--sl);margin-top:28px}
+.red{color:var(--r)}.blue{color:var(--d)}.cy{color:var(--cy)}
+.foot{margin-top:auto;padding-top:40px;display:flex;justify-content:space-between;align-items:flex-end;gap:20px;font-size:24px;color:var(--lb);font-weight:600}
+.foot small{display:block;font-size:17px;font-weight:400;color:var(--mut);max-width:640px;line-height:1.4}
+.big{font-size:180px;font-weight:800;letter-spacing:-6px;line-height:1;color:var(--r)}
+.row{display:flex;gap:24px;margin-top:40px}
+.box{flex:1;border-radius:22px;padding:28px 30px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14)}
+.box .t{font-size:22px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--mut)}
+.box .n{font-size:54px;font-weight:800;letter-spacing:-1.5px;margin-top:8px}
+.box .d{font-size:24px;color:var(--sl);margin-top:6px}
+.bars{margin-top:46px;display:grid;gap:22px}
+.bar{display:grid;grid-template-columns:120px 1fr 170px;align-items:center;gap:20px;font-size:30px;font-weight:700}
+.bar i{display:block;height:34px;border-radius:0 8px 8px 0;background:var(--r);min-width:6px}
+.bar .y{color:var(--sl);font-weight:600}.bar .v2{text-align:right}
+.list{margin-top:40px;display:grid;gap:26px}
+.li{display:grid;grid-template-columns:62px 1fr;gap:22px;align-items:start;font-size:32px;line-height:1.32;color:var(--sl)}
+.li b{color:#fff}
+.dot{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;font-size:28px;font-weight:800;background:rgba(103,232,249,.14);color:var(--cy);border:2px solid rgba(103,232,249,.5)}
+.tl{margin-top:44px;position:relative;padding-left:70px;display:grid;gap:40px}
+.tl::before{content:"";position:absolute;left:20px;top:10px;bottom:10px;width:6px;border-radius:3px;background:var(--cy)}
+.tl div{position:relative;font-size:31px;line-height:1.35;color:var(--sl)}
+.tl div::before{content:"";position:absolute;left:-62px;top:4px;width:30px;height:30px;border-radius:50%;background:#0f172a;border:6px solid var(--cy)}
+.tl b{display:block;color:#fff;font-size:38px;font-weight:800}
+.col3{display:grid;gap:22px;margin-top:40px}
+.c3{border-radius:22px;padding:26px 30px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-left:8px solid var(--c)}
+.c3 b{font-size:36px;font-weight:800;display:block}.c3 p{font-size:28px;line-height:1.35;color:var(--sl);margin-top:6px}
+.cta{margin-top:50px;display:inline-block;padding:26px 40px;border-radius:20px;background:#fff;color:#0f172a;font-size:36px;font-weight:800}
+svg text{font-family:Inter,sans-serif}
+.v .box .n{font-size:76px}.v .box .t{font-size:28px}.v .box{padding:36px}
+</style></head><body>
+
+<!-- ============ INSTAGRAM CAROUSEL 1080x1350 ============ -->
+<section class="s p" id="ig-01">
+  <div class="brand"><img src="../images/logo-badge.png" alt=""><div><b>Vatayan Labs</b><span>A window into how India moves money</span></div></div>
+  <div class="cnt">1/8</div>
+  <div class="k">Direct vs Regular</div>
+  <h1>₹10,000 a month.<br>30 years.<br>The Regular plan quietly takes <span class="red" style="white-space:nowrap">₹49 lakh.</span></h1>
+  <p class="lead">That's more than the ₹36 lakh you invested in total. Same fund, same manager, same stocks. Swipe to see where it goes.</p>
+  <div class="foot"><span>vatayanlabs.com/tools</span><span>Swipe →</span></div>
+</section>
+
+<section class="s p" id="ig-02">
+  <div class="brand"><img src="../images/logo-badge.png" alt=""><div><b>Vatayan Labs</b><span>A window into how India moves money</span></div></div>
+  <div class="cnt">2/8</div>
+  <div class="k">The only difference</div>
+  <h2>One fund. Two price tags.</h2>
+  <p class="lead">Every mutual fund has two versions. They own exactly the same stocks. One just charges more every year, because a slice goes to whoever sold it to you.</p>
+  <div class="row">
+    <div class="box"><div class="t">Direct plan</div><div class="n blue">0.63%</div><div class="d">a year, all-in cost</div></div>
+    <div class="box"><div class="t">Regular plan</div><div class="n red">1.35%</div><div class="d">a year, all-in cost</div></div>
+  </div>
+  <p class="lead">The extra <b style="color:#fff">0.72%</b> is the distributor's commission. It's taken from your money every single day, inside the NAV. You never see a bill.</p>
+  <div class="foot"><small>Expense ratios of a popular flexi cap fund (Parag Parikh Flexi Cap), indicative, late 2025.</small><span>→</span></div>
+</section>
+
+<section class="s p" id="ig-03">
+  <div class="brand"><img src="../images/logo-badge.png" alt=""><div><b>Vatayan Labs</b><span>A window into how India moves money</span></div></div>
+  <div class="cnt">3/8</div>
+  <div class="k">30 years of ₹10,000 a month</div>
+  <h2>Two lines that slowly split apart</h2>
+  <svg id="chart30" width="912" height="560" style="margin-top:34px"></svg>
+  <div class="row" style="margin-top:24px">
+    <div class="box"><div class="t">Direct</div><div class="n blue">₹3.66 Cr</div></div>
+    <div class="box"><div class="t">Regular</div><div class="n red">₹3.17 Cr</div></div>
+    <div class="box"><div class="t">The gap</div><div class="n">₹49 L</div></div>
+  </div>
+  <div class="foot"><small>Assumes 13.5% gross return a year, TER 0.63% vs 1.35%. An illustration, not a forecast.</small><span>→</span></div>
+</section>
+
+<section class="s p" id="ig-04">
+  <div class="brand"><img src="../images/logo-badge.png" alt=""><div><b>Vatayan Labs</b><span>A window into how India moves money</span></div></div>
+  <div class="cnt">4/8</div>
+  <div class="k">Why nobody notices</div>
+  <h2>Tiny for years. Then it isn't.</h2>
+  <div class="bars" id="bars"></div>
+  <p class="lead" style="margin-top:44px"><b style="color:#fff">Half of the ₹49 lakh gap builds up in the last 5 years.</b> By the time you notice it, the damage is already compounding. You paid ₹17.6 lakh in commission, and lost another ₹31 lakh it would have earned.</p>
+  <div class="foot"><small>Gap = Direct corpus minus Regular corpus, same ₹10,000 monthly SIP.</small><span>→</span></div>
+</section>
+
+<section class="s p" id="ig-05">
+  <div class="brand"><img src="../images/logo-badge.png" alt=""><div><b>Vatayan Labs</b><span>A window into how India moves money</span></div></div>
+  <div class="cnt">5/8</div>
+  <div class="k">So why does Regular exist?</div>
+  <h2>Someone has to pay the person who helps you</h2>
+  <div class="tl">
+    <div><b>Before 2009</b>You paid an upfront entry load of up to 2.25% to the agent.</div>
+    <div><b>August 2009</b>SEBI banned entry loads. Agents were paid through a yearly trail commission, built into the expense ratio.</div>
+    <div><b>January 2013</b>SEBI made every fund offer a Direct plan, without the commission. Regular stayed for people who buy through a distributor.</div>
+  </div>
+  <p class="lead" style="margin-top:44px">Regular isn't a scam. <b style="color:#fff">It's a price.</b> The question is whether you're getting your money's worth.</p>
+  <div class="foot"><small>Source: SEBI circulars, June 2009 and September 2012.</small><span>→</span></div>
+</section>
+
+<section class="s p" id="ig-06">
+  <div class="brand"><img src="../images/logo-badge.png" alt=""><div><b>Vatayan Labs</b><span>A window into how India moves money</span></div></div>
+  <div class="cnt">6/8</div>
+  <div class="k">What a good distributor does</div>
+  <h2>For someone who knows nothing about funds</h2>
+  <div class="list">
+    <div class="li"><span class="dot">1</span><span><b>Gets you started.</b> KYC, bank mandate, nominee, paperwork. The step most people never take alone.</span></div>
+    <div class="li"><span class="dot">2</span><span><b>Picks 3 funds, not 12.</b> Matched to your goal, not to last year's top performer.</span></div>
+    <div class="li"><span class="dot">3</span><span><b>Stops you panic-selling.</b> One phone call in a crash can be worth years of commission.</span></div>
+    <div class="li"><span class="dot">4</span><span><b>Keeps you going.</b> 23.5% of Regular-plan money has been held over 5 years, against 14% in Direct.</span></div>
+  </div>
+  <div class="foot"><small>Holding data: AMFI-CRISIL Factbook, March 2026.</small><span>→</span></div>
+</section>
+
+<section class="s p" id="ig-07">
+  <div class="brand"><img src="../images/logo-badge.png" alt=""><div><b>Vatayan Labs</b><span>A window into how India moves money</span></div></div>
+  <div class="cnt">7/8</div>
+  <div class="k">So which one is for you?</div>
+  <h2>Pick by who you are, not by habit</h2>
+  <div class="col3">
+    <div class="c3" style="--c:var(--r)"><b>Regular makes sense if…</b><p>You're starting out, investing small amounts, and a trusted person will actually call you when markets fall.</p></div>
+    <div class="c3" style="--c:var(--d)"><b>Go Direct if…</b><p>You can use an app, stick to 2 or 3 funds, and won't stop your SIP when the news turns red.</p></div>
+    <div class="c3" style="--c:var(--cy)"><b>The middle path</b><p>Direct plus a SEBI-registered fee-only adviser. At a ₹25,000 yearly fee, it's cheaper than the commission once your corpus crosses about ₹35 lakh.</p></div>
+  </div>
+  <div class="foot"><small>Break-even = adviser fee ÷ 0.72% expense gap.</small><span>→</span></div>
+</section>
+
+<section class="s p" id="ig-08">
+  <div class="brand"><img src="../images/logo-badge.png" alt=""><div><b>Vatayan Labs</b><span>A window into how India moves money</span></div></div>
+  <div class="cnt">8/8</div>
+  <div class="k">Run your own numbers</div>
+  <h1>Know what you pay. Then decide.</h1>
+  <p class="lead">Free calculator: your SIP, 24 popular funds, 1 to 50 years. It also checks whether switching is worth the tax, and whether a "you'll save ₹50 lakh" claim holds up.</p>
+  <div class="cta">vatayanlabs.com/tools</div>
+  <p class="lead" style="margin-top:44px">Save this. Send it to the friend who still has every SIP in Regular.</p>
+  <div class="foot"><span>Follow for more money maths</span><small style="text-align:right">Personal research, not investment advice.</small></div>
+</section>
+
+<!-- ============ SQUARE 1080x1080 (WhatsApp / Substack note / LinkedIn image) ============ -->
+<section class="s q" id="square">
+  <div class="brand"><img src="../images/logo-badge.png" alt=""><div><b>Vatayan Labs</b><span>A window into how India moves money</span></div></div>
+  <div class="k" style="margin-top:56px">₹10,000 a month · 30 years</div>
+  <div class="big" style="margin-top:26px">₹49 lakh</div>
+  <h2 style="font-size:56px">lost to a Regular plan, more than the ₹36 lakh you invested.</h2>
+  <p class="lead" style="font-size:30px">Same fund. Same stocks. 0.72% a year extra in commission.</p>
+  <div class="foot"><span>vatayanlabs.com/tools</span><small style="text-align:right;max-width:420px">13.5% gross return assumed, TER 0.63% vs 1.35%. Not advice.</small></div>
+</section>
+
+<!-- ============ REEL / SHORT COVER 1080x1920 ============ -->
+<section class="s v" id="reel-cover">
+  <div class="brand"><img src="../images/logo-badge.png" alt=""><div><b>Vatayan Labs</b><span>A window into how India moves money</span></div></div>
+  <div class="k" style="font-size:32px">Same fund. Same stocks.</div>
+  <h1 style="font-size:112px;margin-top:30px">Why does one cost me <span class="red" style="white-space:nowrap">₹49 lakh</span> more?</h1>
+  <div class="row" style="margin-top:80px">
+    <div class="box"><div class="t">Direct</div><div class="n blue">₹3.66 Cr</div></div>
+    <div class="box"><div class="t">Regular</div><div class="n red">₹3.17 Cr</div></div>
+  </div>
+  <p class="lead" style="font-size:44px;margin-top:44px">₹10,000 a month for 30 years.<br>Here’s the maths.</p>
+  <div class="foot" style="font-size:30px"><span>vatayanlabs.com/tools</span></div>
+</section>
+
+<!-- ============ SUBSTACK / ARTICLE HEADER 1456x816 ============ -->
+<section class="s w" id="substack-header">
+  <div class="brand"><img src="../images/logo-badge.png" alt=""><div><b>Vatayan Labs</b><span>A window into how India moves money</span></div></div>
+  <div style="display:grid;grid-template-columns:1fr 560px;gap:40px;align-items:center;flex:1">
+    <div><div class="k" style="margin-top:0">Direct vs Regular</div><h2 style="font-size:66px">The 0.72% that turns into ₹49 lakh</h2><p class="lead" style="font-size:28px">Why Regular plans exist, what a good distributor is worth, and how to choose.</p></div>
+    <svg id="chartHdr" width="560" height="420"></svg>
+  </div>
+</section>
+
+<script>
+function sim(o,years){const rd=Math.pow(1+o.g-o.td,1/12)-1,rr=Math.pow(1+o.g-o.tr,1/12)-1;let D=0,R=0,I=0;const out=[{y:0,D,R,I}];
+  for(let y=0;y<years;y++){for(let m=0;m<12;m++){D=(D+o.sip)*(1+rd);R=(R+o.sip)*(1+rr);I+=o.sip}out.push({y:y+1,D,R,I})}return out}
+const rows=sim({g:.135,td:.0063,tr:.0135,sip:10000},30);
+const cr=v=>v>=1e7?"₹"+(v/1e7).toFixed(2)+" Cr":v>=1e5?"₹"+(v/1e5).toFixed(v>=1e6?1:2)+" L":"₹"+Math.round(v/1000)+"k";
+function chart(svg,{fs=22,labels=true}={}){
+  const W=+svg.getAttribute("width"),H=+svg.getAttribute("height"),m={l:labels?96:10,r:labels?20:10,t:20,b:labels?50:10},pw=W-m.l-m.r,ph=H-m.t-m.b,mx=4e7;
+  const x=y=>m.l+pw*y/30,yy=v=>m.t+ph*(1-v/mx),path=k=>rows.map((r,i)=>(i?"L":"M")+x(r.y).toFixed(1)+","+yy(r[k]).toFixed(1)).join("");
+  const area=path("D")+rows.slice().reverse().map(r=>"L"+x(r.y).toFixed(1)+","+yy(r.R).toFixed(1)).join("")+"Z";
+  let g="";
+  if(labels){for(const t of [0,1e7,2e7,3e7,4e7])g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${yy(t)}" y2="${yy(t)}" stroke="rgba(255,255,255,.12)"/><text x="${m.l-14}" y="${yy(t)+7}" fill="#94a3b8" font-size="${fs}" text-anchor="end">${t?"₹"+t/1e7+" Cr":"0"}</text>`;
+    for(const t of [0,10,20,30])g+=`<text x="${x(t)}" y="${H-12}" fill="#94a3b8" font-size="${fs}" text-anchor="${t===30?"end":t===0?"start":"middle"}">${t?"Year "+t:"Start"}</text>`}
+  g+=`<path d="${area}" fill="rgba(255,91,82,.28)"/><path d="${path("I")}" fill="none" stroke="#94a3b8" stroke-width="3" stroke-dasharray="8 8"/>`;
+  g+=`<path d="${path("R")}" fill="none" stroke="#ff5b52" stroke-width="7" stroke-linejoin="round"/><path d="${path("D")}" fill="none" stroke="#4b8bff" stroke-width="7" stroke-linejoin="round"/>`;
+  if(labels){const e=rows[30];g+=`<text x="${x(30)-12}" y="${yy(e.D)+4}" fill="#fff" font-size="${fs+4}" font-weight="800" text-anchor="end">Direct</text><text x="${x(30)-12}" y="${yy(e.R)+40}" fill="#fff" font-size="${fs+4}" font-weight="800" text-anchor="end">Regular</text>
+    <text x="${x(19)}" y="${yy(rows[19].I)-18}" fill="#94a3b8" font-size="${fs}">You invest ₹36 L in total</text>`}
+  svg.innerHTML=g}
+chart(document.getElementById("chart30"));
+chart(document.getElementById("chartHdr"),{labels:false});
+const st=[5,10,15,20,25,30],gm=rows[30].D-rows[30].R;
+document.getElementById("bars").innerHTML=st.map(y=>{const g=rows[y].D-rows[y].R;return`<div class="bar"><span class="y">Year ${y}</span><i style="width:${Math.max(1,100*g/gm)}%"></i><span class="v2">${cr(g)}</span></div>`}).join("");
+</script>
+</body></html>
